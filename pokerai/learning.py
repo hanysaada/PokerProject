@@ -15,7 +15,8 @@ default).
 
 import numpy as np
 
-from .buckets import NUM_BUCKETS, bucket, bucket_all
+from . import buckets
+from .buckets import bucket, bucket_all
 from .engine import BOARD_LEN
 from .hand_range import Range
 
@@ -36,18 +37,19 @@ def hand_range_from_record(model, record) -> Range:
 
 
 def observations(model, record):
-    """List of (situation, bucket_weights[NUM_BUCKETS], action) for one hand."""
+    """List of (situation, bucket_weights[num_buckets], action) for one hand."""
+    nb = buckets.num_buckets()
     obs = []
     if record.opp_hole is not None:
         for e in record.opp_events:
             k = bucket(record.opp_hole, record.board[:BOARD_LEN[e.street]])
-            obs.append((e.situation, np.eye(NUM_BUCKETS)[k], e.action))
+            obs.append((e.situation, np.eye(nb)[k], e.action))
         return obs
     if not record.opp_events:
         return obs
     final = hand_range_from_record(model, record)
     for e in record.opp_events:
-        mass = final.bucket_mass(bucket_all(record.board[:BOARD_LEN[e.street]]), NUM_BUCKETS)
+        mass = final.bucket_mass(bucket_all(record.board[:BOARD_LEN[e.street]]), nb)
         obs.append((e.situation, mass / mass.sum(), e.action))
     return obs
 

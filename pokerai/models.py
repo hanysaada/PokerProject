@@ -14,8 +14,24 @@ import os
 
 import numpy as np
 
-from .buckets import NUM_BUCKETS
+from . import buckets
 from .engine import NUM_SITUATIONS
+
+V3_BUCKET_MIDPOINTS = np.array([0.1, 0.3, 0.5, 0.7, 0.9])   # strength quantile of V3's 5 buckets
+
+
+def bucket_midpoints(n: int) -> np.ndarray:
+    return (np.arange(n) + 0.5) / n
+
+
+def interp_buckets(values5, n: int) -> np.ndarray:
+    """Values given for V3's 5 buckets -> n buckets, by linear interpolation at each bucket's
+    strength-quantile midpoint (clamped at the ends). Exact identity for n = 5."""
+    values5 = np.asarray(values5, dtype=float)
+    x = bucket_midpoints(n)
+    if values5.ndim == 1:
+        return np.interp(x, V3_BUCKET_MIDPOINTS, values5)
+    return np.stack([np.interp(x, V3_BUCKET_MIDPOINTS, values5[:, j]) for j in range(values5.shape[1])], axis=1)
 
 CONFIG_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "config")
 
@@ -27,7 +43,7 @@ def _apply_cap(p: np.ndarray) -> np.ndarray:
 
 
 class OpponentModel:
-    """Interface: `table()` returns the current float[5, NUM_BUCKETS, 3] table."""
+    """Interface: `table()` returns the current float[5 situations, num_buckets, 3] table."""
 
     def table(self) -> np.ndarray:
         raise NotImplementedError
@@ -50,7 +66,7 @@ class OpponentModel:
 class TableModel(OpponentModel):
     def __init__(self, table: np.ndarray, name: str = ""):
         table = np.asarray(table, dtype=float)
-        if table.shape != (NUM_SITUATIONS, NUM_BUCKETS, 3):
+        if table.ndim != 3 or table.shape[0] != NUM_SITUATIONS or table.shape[2] != 3:
             raise ValueError(f"bad table shape {table.shape}")
         self._table = table
         self._table.setflags(write=False)
@@ -92,12 +108,14 @@ class LearnedModel(OpponentModel):
         return m
 
 
-def load_p_default(path: str = None) -> TableModel:
+def load_p_default(path: str = None, num_buckets: int = None) -> TableModel:
+    """V3's P_default. For a bucket count other than 5 the rows are interpolated (interp_buckets)."""
+    n = buckets.num_buckets() if num_buckets is None else num_buckets
     with open(path or os.path.join(CONFIG_DIR, "p_default.json")) as f:
         d = json.load(f)
-    facing = np.array(d["facing_bet_fold_call_raise"], dtype=float)
-    nobody = np.array(d["nobody_bet_check_bet"], dtype=float)
-    t = np.zeros((NUM_SITUATIONS, NUM_BUCKETS, 3))
+    facing = interp_buckets(np.array(d["facing_bet_fold_call_raise"], dtype=float), n)
+    nobody = interp_buckets(np.array(d["nobody_bet_check_bet"], dtype=float), n)
+    t = np.zeros((NUM_SITUATIONS, n, 3))
     t[0, :, 1] = nobody[:, 0]
     t[0, :, 2] = nobody[:, 1]
     for s in range(1, NUM_SITUATIONS):

@@ -2,8 +2,12 @@
 
 Strength of a hand on a street = its equity against a uniformly random opponent hand, with
 the rest of the board dealt at random, using only the cards visible on that street. Bucket
-limits are that street's quantiles (5 buckets -> each holds ~20% of hands), computed once from
+limits are that street's quantiles (B buckets -> each holds ~1/B of hands), computed once from
 a calibration sample and saved in data/. Buckets depend only on the cards, never on P_learned.
+
+The bucket count B is a parameter (config "num_buckets", default 5 as in V3). The data file
+stores a fine grid of 1001 equity quantiles per street, so any B uses the same calibration;
+call set_num_buckets(B) before playing (it clears the caches).
 
 Equity for ALL 1326 hole-card combos on a board is computed at once:
   river : exact (every opponent combo), via sorted scores + a correction for card overlap
@@ -26,8 +30,8 @@ import numpy as np
 from .cards import COMBOS, NUM_COMBOS, blocked_mask, combo_index
 from .evaluator import eval_hands
 
-NUM_BUCKETS = 5
-BUCKET_NAMES = ("VW", "W", "M", "S", "VS")
+NUM_BUCKETS = 5                      # current bucket count; change only via set_num_buckets()
+BUCKET_NAMES = ("VW", "W", "M", "S", "VS")   # names for the default 5 buckets
 FLOP_RUNOUTS = 60
 
 DATA_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data")
@@ -114,13 +118,45 @@ def _preflop_equity() -> np.ndarray:
     return np.load(PREFLOP_FILE)
 
 
+def set_num_buckets(n: int) -> None:
+    global NUM_BUCKETS
+    n = int(n)
+    if n < 2:
+        raise ValueError("need at least 2 buckets")
+    if n != NUM_BUCKETS:
+        NUM_BUCKETS = n
+        _bucket_all_cached.cache_clear()
+
+
+def num_buckets() -> int:
+    return NUM_BUCKETS
+
+
+def bucket_names(n: int = None):
+    n = NUM_BUCKETS if n is None else n
+    return BUCKET_NAMES if n == 5 else tuple(f"B{i + 1}" for i in range(n))
+
+
+def bucket_quantile_ranges(n: int = None) -> np.ndarray:
+    """[n, 2] strength-quantile range (low, high) covered by each bucket."""
+    n = NUM_BUCKETS if n is None else n
+    edges = np.arange(n + 1) / n
+    return np.stack([edges[:-1], edges[1:]], axis=1)
+
+
 @lru_cache(maxsize=1)
-def _cutoffs():
+def _quantile_grid():
     with open(CUTOFF_FILE) as f:
         data = json.load(f)
-    if data["num_buckets"] != NUM_BUCKETS:
-        raise RuntimeError("bucket_cutoffs.json was built for a different NUM_BUCKETS; rebuild it")
-    return [np.array(c) for c in data["cutoffs"]]
+    return np.array(data["quantile_grid"])           # [4 streets, 1001]
+
+
+@lru_cache(maxsize=16)
+def _cutoffs(n: int):
+    grid = _quantile_grid()
+    qs = np.arange(1, n) / n
+    xs = np.linspace(0, 1, grid.shape[1])
+    return [np.interp(qs, xs, grid[s]) for s in range(grid.shape[0])]
 
 
 def equity_all(board) -> np.ndarray:
@@ -142,15 +178,21 @@ _STREET_OF_LEN = {0: 0, 3: 1, 4: 2, 5: 3}
 
 def to_buckets(equity, street: int) -> np.ndarray:
     """Map equities to bucket ids 0..NUM_BUCKETS-1 (-1 for NaN / blocked)."""
-    cut = _cutoffs()[street]
+    cut = _cutoffs(NUM_BUCKETS)[street]
     b = np.searchsorted(cut, np.nan_to_num(equity, nan=-1.0), side="right")
     return np.where(np.isnan(equity), -1, b).astype(np.int64)
 
 
 @lru_cache(maxsize=4096)
+def _equity_cached(board_key) -> np.ndarray:
+    out = equity_all(board_key)
+    out.setflags(write=False)
+    return out
+
+
+@lru_cache(maxsize=4096)
 def _bucket_all_cached(board_key) -> np.ndarray:
-    eq = equity_all(board_key)
-    out = to_buckets(eq, _STREET_OF_LEN[len(board_key)])
+    out = to_buckets(_equity_cached(board_key), _STREET_OF_LEN[len(board_key)])
     out.setflags(write=False)
     return out
 
@@ -198,8 +240,8 @@ def build(seed: int = 2026, preflop_boards: int = 4000, flop_boards: int = 300,
     np.save(PREFLOP_FILE, pre)
     log(f"pre-flop equity table: {len(np.unique(cls))} classes, {time.perf_counter() - t0:.1f}s")
 
-    qs = np.arange(1, NUM_BUCKETS) / NUM_BUCKETS
-    cutoffs = [np.quantile(pre, qs).tolist()]
+    grid_q = np.linspace(0, 1, 1001)
+    grid = [np.quantile(pre, grid_q)]
 
     for street, n_cards, n_boards, fn in ((1, 3, flop_boards, flop_equity_all),
                                           (2, 4, turn_boards, turn_equity_all),
@@ -210,16 +252,18 @@ def build(seed: int = 2026, preflop_boards: int = 4000, flop_boards: int = 300,
             eq = fn(tuple(int(c) for c in rng.choice(52, size=n_cards, replace=False)))
             vals.append(eq[~np.isnan(eq)])
         vals = np.concatenate(vals)
-        cutoffs.append(np.quantile(vals, qs).tolist())
+        grid.append(np.quantile(vals, grid_q))
         log(f"street {street}: {n_boards} boards, {len(vals):,} hands, {time.perf_counter() - t0:.1f}s")
 
     with open(CUTOFF_FILE, "w") as f:
-        json.dump({"num_buckets": NUM_BUCKETS, "seed": seed, "flop_runouts": FLOP_RUNOUTS,
-                   "cutoffs": cutoffs}, f, indent=1)
+        json.dump({"seed": seed, "flop_runouts": FLOP_RUNOUTS,
+                   "quantile_grid": [[round(float(x), 6) for x in g] for g in grid]}, f)
+    _quantile_grid.cache_clear()
     _cutoffs.cache_clear()
     _preflop_equity.cache_clear()
+    _equity_cached.cache_clear()
     _bucket_all_cached.cache_clear()
-    log("cut-offs per street: " + json.dumps([[round(x, 3) for x in c] for c in cutoffs]))
+    log("5-bucket cut-offs per street: " + json.dumps([[round(float(x), 3) for x in c] for c in _cutoffs(5)]))
 
 
 if __name__ == "__main__":

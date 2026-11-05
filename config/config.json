@@ -1,6 +1,7 @@
 {
   "_note": "Working values (2-3 day scope, PROJECT_PLAN.md section 10). Frozen in section 9 before final runs.",
   "seed_root": 236502,
+  "num_buckets": 5,
   "alpha": 5.0,
   "mc_samples": 300,
   "learning_mode": "hard_and_soft",

@@ -15,7 +15,7 @@ from typing import List
 
 import numpy as np
 
-from pokerai import engine
+from pokerai import buckets, engine
 from pokerai.agents import make_agent
 from pokerai.match import play_hand
 from pokerai.models import load_p_default, total_variation
@@ -28,7 +28,14 @@ FAMILY = {"learn": 1, "dev": 2, "test": 3}
 
 def load_config(path: str = CONFIG_FILE) -> dict:
     with open(path) as f:
-        return json.load(f)
+        cfg = json.load(f)
+    apply_config(cfg)
+    return cfg
+
+
+def apply_config(cfg: dict) -> None:
+    """Process-wide settings. Call in every worker process (spawned workers start fresh)."""
+    buckets.set_num_buckets(cfg.get("num_buckets", 5))
 
 
 def config_hash(cfg: dict) -> str:
@@ -92,6 +99,7 @@ class ScheduleResult:
 def learning_schedule(cfg: dict, opponent: str, run: int, test_deals, total: int = None,
                       step: int = None, family_eval: str = "test", opp_model=None) -> ScheduleResult:
     """Experiment 2 for one run: test a frozen copy at 0, step, ..., total learning hands."""
+    apply_config(cfg)
     total = cfg["learning_hands"] if total is None else total
     step = cfg["test_point_step"] if step is None else step
     target = opp_model or p_true(opponent)
@@ -126,6 +134,7 @@ def learning_schedule(cfg: dict, opponent: str, run: int, test_deals, total: int
 def static_agent_results(cfg: dict, kind: str, opponent: str, test_deals, family_eval: str = "test",
                          opp_model=None) -> np.ndarray:
     """Experiment 1 rows (a), (b), (d): agents that do not learn."""
+    apply_config(cfg)
     target = opp_model or p_true(opponent)
     agent = make_agent(kind, seed=0, mc_samples=cfg["mc_samples"], alpha=cfg["alpha"],
                        p_true_model=target if kind == "reference" else None)

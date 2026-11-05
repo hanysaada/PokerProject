@@ -323,7 +323,7 @@ No public repository implements the learned bucket-action table with hard/soft u
 
 ## 11. Implementation log (sections 1-8 done, 2026-11-05)
 
-Run everything: `python3 -m unittest discover -s tests -t .` (92 tests, ~1 min).
+Run everything: `python3 -m unittest discover -s tests -t .` (101 tests, ~1 min).
 Pipeline check: `python3 -m experiments.run_experiments --dry-run` (tiny sizes, results/dryrun/, not committed).
 
 | # | Section | Status | Key evidence |
@@ -350,6 +350,18 @@ Pipeline check: `python3 -m experiments.run_experiments --dry-run` (tiny sizes, 
 8. **Common random numbers:** in evaluation, the opponent's and the agent's random numbers are seeded by the deal index, so every agent and test point faces the same draws.
 9. **Style check finding:** with VPIP as the tight/loose line, the Calling Station lands on the tight side (VPIP 0.53 vs P_default 0.56) because it rarely bets when checked to; by fold-to-bet (0.19 vs 0.23) it is loose. All four types are in the right box with fold-to-bet. Labels are never used by decisions. The design was not changed.
 10. **Reference agent can lose to generic in small samples** (seen in the dry run); V3 already says it is not an upper bound.
+
+11. **Bucket count is a parameter** (lecturer's suggestion): `num_buckets` in config.json (default 5). Bucket limits come from one stored grid of 1001 equity quantiles per street, so any count works without rebuilding. V3 gives tables only for 5 buckets, so for other counts every P_default / P_true number is linearly interpolated at the bucket's strength-quantile midpoint (V3's buckets sit at 0.1, 0.3, 0.5, 0.7, 0.9), and the "weak / medium-strong / very strong" adjustment rules apply by quantile (< 0.4, 0.4-0.8, >= 0.8). With 5 buckets everything is exactly V3. This interpolation rule is our addition.
+12. **Hard-only vs hard+soft** (lecturer's suggestion): `learning_mode` in config.json (`hard_and_soft` default, or `hard_only`).
+
+### Lecturer's comments - where they are handled
+| Comment | Handled in |
+|---|---|
+| Hand strength is also important information | design: buckets drive hand reading and learning |
+| Is the opponent fixed? | yes: read-only P_true, seeded, never adapts (tests) |
+| Bucket count as a hyperparameter | `num_buckets` (decision 11, tests/test_bucket_count.py) |
+| Does P_default depend on bet size? | no: one fixed raise size, so bet size never varies |
+| Hard-only vs hard+soft | `learning_mode` (decision 12) |
 
 ### Estimated compute for section 9
 Per learning run: 11 test points x 250 deals x 2 games + 1000 learning hands, about 5 minutes (evaluation boards repeat, so buckets are cached). 14 runs + 12 static-agent jobs on 12 cores: about 10-15 minutes.

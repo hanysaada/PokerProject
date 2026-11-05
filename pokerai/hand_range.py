@@ -48,7 +48,10 @@ class Range:
         """b_r(h) proportional to b(h) * P_model(r | bucket(h), situation)."""
         return self.observe(model, situation, cap, response, buckets)
 
-    def bucket_mass(self, buckets, num_buckets: int = 5) -> np.ndarray:
+    def bucket_mass(self, buckets, num_buckets: int = None) -> np.ndarray:
+        if num_buckets is None:
+            from . import buckets as _b
+            num_buckets = _b.num_buckets()
         ok = buckets >= 0
         return np.bincount(buckets[ok], weights=self.w[ok], minlength=num_buckets)
 
