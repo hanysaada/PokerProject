@@ -80,7 +80,7 @@ def read_range(model, my_hole, pub, opp: int) -> Range:
             rng = rng.remove_cards(pub.board[shown:n])
             shown = n
         if e.player == opp:
-            rng = rng.observe(model, e.situation, e.cap, e.action, bucket_all(pub.board[:n]))
+            rng = rng.observe(model, e.situation, e.cap, e.action, bucket_all(pub.board[:n], model.num_buckets))
     if len(pub.board) > shown:
         rng = rng.remove_cards(pub.board[shown:])
     return rng

@@ -98,7 +98,7 @@ class SimOpponent:
 
     def act(self, view: engine.PlayerView) -> int:
         pub = view.pub
-        k = bucket(view.hole, pub.board)
+        k = bucket(view.hole, pub.board, self.model.num_buckets)
         p = self.model.probs(engine.situation(pub), k, engine.cap_reached(pub))
         a = int(self.rng.choice(3, p=p))
         assert a in engine.legal_actions(pub)

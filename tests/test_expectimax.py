@@ -7,6 +7,7 @@ from pokerai import cards, engine, expectimax
 from pokerai.agents import make_agent
 from pokerai.engine import CALL, FOLD, RAISE
 from pokerai.match import play_hand
+from pokerai.models import load_p_default
 from pokerai.opponents import TEST_TYPES, SimOpponent, p_true
 
 
@@ -37,7 +38,7 @@ class TestV3WorkedExample(unittest.TestCase):
     def test_ace_king_example(self):
         with mock.patch.object(engine, "RAISE_UNIT", 8), mock.patch.object(engine, "MAX_RAISES", 3), \
              mock.patch.object(expectimax, "equity", lambda hole, board, w, n, rng: P_WIN[w]):
-            search = expectimax.Expectimax(model=None, mode="expectimax")
+            search = expectimax.Expectimax(model=load_p_default(), mode="expectimax")
             values = search.action_values(cards.parse_many("As Kd"), v3_spot(), FakeRange("root"))
         self.assertAlmostEqual(values[FOLD], 0.0)
         self.assertAlmostEqual(values[CALL], 0.52 * 28 - 8)                       # +6.56
@@ -52,7 +53,7 @@ class TestV3WorkedExample(unittest.TestCase):
     def test_minimax_takes_worst_response(self):
         with mock.patch.object(engine, "RAISE_UNIT", 8), mock.patch.object(engine, "MAX_RAISES", 3), \
              mock.patch.object(expectimax, "equity", lambda hole, board, w, n, rng: P_WIN[w]):
-            search = expectimax.Expectimax(model=None, mode="minimax")
+            search = expectimax.Expectimax(model=load_p_default(), mode="minimax")
             values = search.action_values(cards.parse_many("As Kd"), v3_spot(), FakeRange("root"))
         self.assertAlmostEqual(values[RAISE], min(20, 0.38 * 44 - 16, max(-16.0, 0.27 * 60 - 24)))
 

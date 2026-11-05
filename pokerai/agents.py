@@ -43,8 +43,10 @@ class PokerAgent:
 
 
 def make_agent(kind: str, seed: int = 0, mc_samples: int = 300, alpha: float = 5.0,
-               p_true_model: Optional[OpponentModel] = None, learner=None) -> PokerAgent:
-    p_default = load_p_default()
+               p_true_model: Optional[OpponentModel] = None, learner=None,
+               num_buckets: int = None) -> PokerAgent:
+    """num_buckets = the agent's own bucket count (default: the process-wide setting)."""
+    p_default = load_p_default(num_buckets=num_buckets)
     if kind == "minimax":
         return PokerAgent(p_default, "minimax", mc_samples, seed, name="minimax")
     if kind == "generic":

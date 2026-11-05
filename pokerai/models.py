@@ -43,10 +43,15 @@ def _apply_cap(p: np.ndarray) -> np.ndarray:
 
 
 class OpponentModel:
-    """Interface: `table()` returns the current float[5 situations, num_buckets, 3] table."""
+    """Interface: `table()` returns the current float[5 situations, num_buckets, 3] table.
+    A model carries its own bucket count, so the agent and the opponent may use different ones."""
 
     def table(self) -> np.ndarray:
         raise NotImplementedError
+
+    @property
+    def num_buckets(self) -> int:
+        return self.table().shape[1]
 
     def probs(self, situation: int, bucket: int, cap: bool = False) -> np.ndarray:
         p = self.table()[situation, bucket]

@@ -31,7 +31,7 @@ class TestSoftUpdate(unittest.TestCase):
         live = ~np.isin(COMBOS, list(rec.my_hole) + list(rec.board)).any(axis=1)
         fixed = np.zeros(1326, dtype=np.int64)
         fixed[live] = np.arange(live.sum()) % 5
-        fake = lambda board: np.where(np.isin(COMBOS, list(board)).any(axis=1), -1, fixed)
+        fake = lambda board, n=None: np.where(np.isin(COMBOS, list(board)).any(axis=1), -1, fixed)
         with mock.patch.object(learning, "bucket_all", fake):
             obs = learning.observations(load_p_default(), soft_record())
         self.assertEqual(len(obs), 3)

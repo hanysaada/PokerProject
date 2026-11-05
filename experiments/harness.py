@@ -18,7 +18,7 @@ import numpy as np
 from pokerai import buckets, engine
 from pokerai.agents import make_agent
 from pokerai.match import play_hand
-from pokerai.models import load_p_default, total_variation
+from pokerai.models import total_variation
 from pokerai.opponents import SimOpponent, p_true
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -97,47 +97,53 @@ class ScheduleResult:
 
 
 def learning_schedule(cfg: dict, opponent: str, run: int, test_deals, total: int = None,
-                      step: int = None, family_eval: str = "test", opp_model=None) -> ScheduleResult:
-    """Experiment 2 for one run: test a frozen copy at 0, step, ..., total learning hands."""
+                      step: int = None, family_eval: str = "test", opp_model=None,
+                      test_points=None, agent_buckets: int = None) -> ScheduleResult:
+    """Experiment 2 for one run: test a frozen copy at each test point (number of learning hands
+    observed), default 0, step, ..., total. `agent_buckets` = the agent's own bucket count
+    (Experiment 3); the opponent always uses `opp_model` / its P_true."""
     apply_config(cfg)
     total = cfg["learning_hands"] if total is None else total
     step = cfg["test_point_step"] if step is None else step
+    points = sorted(set(test_points)) if test_points is not None else list(range(0, total + 1, step))
+    total = points[-1]
     target = opp_model or p_true(opponent)
     learner_mode = cfg.get("learning_mode", "hard_and_soft")
     from pokerai import learning
     agent = make_agent("adaptive", seed=seed(cfg, "learn", opponent, run, "agent"),
-                       mc_samples=cfg["mc_samples"], alpha=cfg["alpha"],
+                       mc_samples=cfg["mc_samples"], alpha=cfg["alpha"], num_buckets=agent_buckets,
                        learner=lambda m, rec: learning.update(m, rec, learner_mode))
     opp = SimOpponent(target, seed(cfg, "learn", opponent, run, "opp"))
     learn_deals = make_deals(cfg, "learn", total, opponent, run)
-    pd = load_p_default()
+    same_shape = agent.model.table().shape == target.table().shape
     res = ScheduleResult(opponent, run)
     played = 0
-    while True:
+    for point in points:
+        block = 0
+        for i in range(played, point):
+            block += play_hand(learn_deals[i], i % 2, (agent, opp)).payoffs[0]
+        if point > played:
+            res.learning_block_chips.append(block / (point - played))
+        played = point
         frozen = agent.frozen_copy(seed=0)
         res.hands.append(played)
         res.chips.append(evaluate(cfg, frozen, target, test_deals, family_eval).tolist())
-        visits = agent.model.counts.sum(axis=-1)
-        res.model_distance.append(total_variation(agent.model, target, visits) if visits.sum() > 0
-                                  else total_variation(pd, target))
-        if played >= total:
-            break
-        block = 0
-        for i in range(played, min(played + step, total)):
-            block += play_hand(learn_deals[i], i % 2, (agent, opp)).payoffs[0]
-        res.learning_block_chips.append(block / step)
-        played = min(played + step, total)
+        if same_shape:
+            visits = agent.model.counts.sum(axis=-1)
+            res.model_distance.append(total_variation(agent.model, target, visits if visits.sum() > 0 else None))
+        else:
+            res.model_distance.append(float("nan"))
     res.counts = agent.model.counts.tolist()
     return res
 
 
 def static_agent_results(cfg: dict, kind: str, opponent: str, test_deals, family_eval: str = "test",
-                         opp_model=None) -> np.ndarray:
+                         opp_model=None, agent_buckets: int = None) -> np.ndarray:
     """Experiment 1 rows (a), (b), (d): agents that do not learn."""
     apply_config(cfg)
     target = opp_model or p_true(opponent)
     agent = make_agent(kind, seed=0, mc_samples=cfg["mc_samples"], alpha=cfg["alpha"],
-                       p_true_model=target if kind == "reference" else None)
+                       p_true_model=target if kind == "reference" else None, num_buckets=agent_buckets)
     return evaluate(cfg, agent, target, test_deals, family_eval)
 
 

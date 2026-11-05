@@ -46,7 +46,7 @@ class Expectimax:
         """EV of each of our legal actions at `pub` (we are pub.to_act)."""
         me = pub.to_act
         stats = stats if stats is not None else SearchStats()
-        self._buckets = bucket_all(pub.board)
+        self._buckets = bucket_all(pub.board, self.model.num_buckets)
         root_contrib = pub.contrib[me]
         return {a: self._after(hole, engine.apply_action(pub, a), opp_range, me, root_contrib, stats)
                 for a in engine.legal_actions(pub)}

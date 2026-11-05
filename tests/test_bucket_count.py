@@ -102,3 +102,26 @@ class TestEndToEnd(BucketCountCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestAgentAndOpponentCountsDiffer(BucketCountCase):
+    def test_opponent_five_agent_three(self):
+        """Experiment 3 setup: the opponent keeps V3's 5-bucket P_true, the agent uses 3 buckets."""
+        rng = np.random.default_rng(2)
+        opp_model = p_true("station", num_buckets=5)
+        agent = make_agent("adaptive", seed=1, mc_samples=50, num_buckets=3)
+        self.assertEqual(agent.model.num_buckets, 3)
+        self.assertEqual(opp_model.num_buckets, 5)
+        opp = SimOpponent(opp_model, seed=3)
+        for i in range(15):
+            self.assertEqual(sum(play_hand(engine.make_deal(rng), i % 2, (agent, opp)).payoffs), 0)
+        self.assertEqual(agent.model.counts.shape, (5, 3, 3))
+        self.assertGreater(agent.model.num_observations(), 0)
+        # the global setting was never touched
+        self.assertEqual(buckets.num_buckets(), 5)
+
+    def test_bucket_all_per_count(self):
+        board = (3, 17, 29)
+        self.assertEqual(int(buckets.bucket_all(board, 3).max()), 2)
+        self.assertEqual(int(buckets.bucket_all(board, 7).max()), 6)
+        self.assertEqual(int(buckets.bucket_all(board).max()), 4)

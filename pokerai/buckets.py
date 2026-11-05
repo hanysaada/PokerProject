@@ -123,9 +123,7 @@ def set_num_buckets(n: int) -> None:
     n = int(n)
     if n < 2:
         raise ValueError("need at least 2 buckets")
-    if n != NUM_BUCKETS:
-        NUM_BUCKETS = n
-        _bucket_all_cached.cache_clear()
+    NUM_BUCKETS = n
 
 
 def num_buckets() -> int:
@@ -176,9 +174,9 @@ def equity_all(board) -> np.ndarray:
 _STREET_OF_LEN = {0: 0, 3: 1, 4: 2, 5: 3}
 
 
-def to_buckets(equity, street: int) -> np.ndarray:
-    """Map equities to bucket ids 0..NUM_BUCKETS-1 (-1 for NaN / blocked)."""
-    cut = _cutoffs(NUM_BUCKETS)[street]
+def to_buckets(equity, street: int, n: int = None) -> np.ndarray:
+    """Map equities to bucket ids 0..n-1 (-1 for NaN / blocked)."""
+    cut = _cutoffs(NUM_BUCKETS if n is None else n)[street]
     b = np.searchsorted(cut, np.nan_to_num(equity, nan=-1.0), side="right")
     return np.where(np.isnan(equity), -1, b).astype(np.int64)
 
@@ -190,20 +188,21 @@ def _equity_cached(board_key) -> np.ndarray:
     return out
 
 
-@lru_cache(maxsize=4096)
-def _bucket_all_cached(board_key) -> np.ndarray:
-    out = to_buckets(_equity_cached(board_key), _STREET_OF_LEN[len(board_key)])
+@lru_cache(maxsize=8192)
+def _bucket_all_cached(board_key, n: int) -> np.ndarray:
+    out = to_buckets(_equity_cached(board_key), _STREET_OF_LEN[len(board_key)], n)
     out.setflags(write=False)
     return out
 
 
-def bucket_all(board) -> np.ndarray:
-    """int[1326]: bucket of every combo on this board (-1 if the combo is blocked). Cached."""
-    return _bucket_all_cached(tuple(sorted(int(c) for c in board)))
+def bucket_all(board, n: int = None) -> np.ndarray:
+    """int[1326]: bucket (0..n-1) of every combo on this board (-1 if blocked). Cached.
+    n defaults to the process-wide NUM_BUCKETS; models pass their own count."""
+    return _bucket_all_cached(tuple(sorted(int(c) for c in board)), NUM_BUCKETS if n is None else int(n))
 
 
-def bucket(hole, board) -> int:
-    b = int(bucket_all(board)[combo_index(int(hole[0]), int(hole[1]))])
+def bucket(hole, board, n: int = None) -> int:
+    b = int(bucket_all(board, n)[combo_index(int(hole[0]), int(hole[1]))])
     if b < 0:
         raise ValueError("hole cards overlap the board")
     return b
