@@ -1,0 +1,23 @@
+{
+  "_source": "V3 section 9.1 (style numbers) and 9.4 (situation adjustments). Buckets VW, W, M, S, VS.",
+  "stay_in": {"tight": [0.10, 0.30, 0.65, 0.90, 1.00], "loose": [0.50, 0.70, 0.90, 0.98, 1.00]},
+  "raise_if_staying": {"passive": [0.05, 0.03, 0.05, 0.15, 0.30], "aggressive": [0.25, 0.15, 0.20, 0.50, 0.70]},
+  "bet_when_nobody_bet": {"passive": [0.05, 0.05, 0.10, 0.30, 0.50], "aggressive": [0.35, 0.25, 0.40, 0.75, 0.90]},
+  "tight_bluff_factor": 0.6,
+  "reraise_weak_factor": 0.7,
+  "reraise_medium_strong_raise_factor": 0.5,
+  "river_weak_call_factor": 0.6,
+  "min_prob": 0.01,
+  "types": {
+    "nit": {"loose": 0.0, "aggressive": 0.0},
+    "tag": {"loose": 0.0, "aggressive": 1.0},
+    "station": {"loose": 1.0, "aggressive": 0.0},
+    "lag": {"loose": 1.0, "aggressive": 1.0}
+  },
+  "dev_types": {
+    "d1": {"loose": 0.25, "aggressive": 0.25},
+    "d2": {"loose": 0.25, "aggressive": 0.75},
+    "d3": {"loose": 0.75, "aggressive": 0.25},
+    "d4": {"loose": 0.75, "aggressive": 0.75}
+  }
+}

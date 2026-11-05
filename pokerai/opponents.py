@@ -1,0 +1,97 @@
+"""Simulated opponents with a hidden fixed strategy P_true (V3 section 9).
+
+Facing a bet with bucket k:  Fold = 1 - c(k),  Call = c(k) (1 - r(k)),  Raise = c(k) r(k),
+where c = stay-in chance (tight..loose) and r = raise-if-staying chance (passive..aggressive),
+mixed by the style coordinates x = loose, y = aggressive in [0, 1]. Then the situation
+adjustments of V3 9.4 and a 1% floor per legal action. P_true is only used here, by the
+reference agent, and by measurement code - never by the learning agent.
+"""
+
+import json
+import os
+
+import numpy as np
+
+from . import engine
+from .buckets import bucket
+from .models import CONFIG_DIR, TableModel
+
+TEST_TYPES = ("nit", "tag", "station", "lag")
+DEV_TYPES = ("d1", "d2", "d3", "d4")
+VW, W, M, S, VS = range(5)
+
+
+def load_styles(path: str = None) -> dict:
+    with open(path or os.path.join(CONFIG_DIR, "p_true_styles.json")) as f:
+        return json.load(f)
+
+
+def _floor(row: np.ndarray, legal: np.ndarray, min_prob: float) -> np.ndarray:
+    row = np.where(legal, np.maximum(row, min_prob), 0.0)
+    return row / row.sum()
+
+
+def build_p_true(loose: float, aggressive: float, styles: dict = None, name: str = "") -> TableModel:
+    st = styles or load_styles()
+    x, y = float(loose), float(aggressive)
+    c = (1 - x) * np.array(st["stay_in"]["tight"]) + x * np.array(st["stay_in"]["loose"])
+    r = (1 - y) * np.array(st["raise_if_staying"]["passive"]) + y * np.array(st["raise_if_staying"]["aggressive"])
+    bet = ((1 - y) * np.array(st["bet_when_nobody_bet"]["passive"])
+           + y * np.array(st["bet_when_nobody_bet"]["aggressive"]))
+    # tight players bluff less: betting chance of VW and W scaled by the factor (blended by x)
+    bluff = (1 - x) * st["tight_bluff_factor"] + x * 1.0
+    bet[[VW, W]] *= bluff
+
+    t = np.zeros((engine.NUM_SITUATIONS, 5, 3))
+    mp = st["min_prob"]
+    for k in range(5):
+        t[0, k] = _floor(np.array([0.0, 1 - bet[k], bet[k]]), np.array([False, True, True]), mp)
+        base = np.array([1 - c[k], c[k] * (1 - r[k]), c[k] * r[k]])
+        for s in range(1, engine.NUM_SITUATIONS):
+            earlier_raise = (s - 1) // 2 == 1
+            river = (s - 1) % 2 == 1
+            row = base.copy()
+            if earlier_raise:
+                if k in (VW, W):
+                    f = st["reraise_weak_factor"]
+                    moved = row[1] * (1 - f) + row[2] * (1 - f)
+                    row[1] *= f
+                    row[2] *= f
+                    row[0] += moved
+                elif k in (M, S):
+                    f = st["reraise_medium_strong_raise_factor"]
+                    moved = row[2] * (1 - f)
+                    row[2] *= f
+                    row[1] += moved
+            if river and k in (VW, W):
+                f = st["river_weak_call_factor"]
+                moved = row[1] * (1 - f)
+                row[1] *= f
+                row[0] += moved
+            t[s, k] = _floor(row, np.array([True, True, True]), mp)
+    return TableModel(t, name or f"P_true(loose={x}, aggressive={y})")
+
+
+def p_true(type_name: str, styles: dict = None) -> TableModel:
+    st = styles or load_styles()
+    spec = st["types"].get(type_name) or st["dev_types"][type_name]
+    return build_p_true(spec["loose"], spec["aggressive"], st, name=type_name)
+
+
+class SimOpponent:
+    """Plays from a fixed table. Looks only at its own PlayerView. Never adapts."""
+
+    def __init__(self, model, seed: int):
+        self.model = model
+        self.rng = np.random.default_rng(seed)
+
+    def act(self, view: engine.PlayerView) -> int:
+        pub = view.pub
+        k = bucket(view.hole, pub.board)
+        p = self.model.probs(engine.situation(pub), k, engine.cap_reached(pub))
+        a = int(self.rng.choice(3, p=p))
+        assert a in engine.legal_actions(pub)
+        return a
+
+    def end_hand(self, record) -> None:
+        pass

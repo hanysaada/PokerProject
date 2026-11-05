@@ -1,0 +1,115 @@
+"""Opponent models: P_true, P_default and P_learned share one interface.
+
+A model is a table over (situation, bucket) -> probabilities of [fold, call/check, raise/bet].
+  situation 0     = nobody has bet: legal actions check / bet (fold has probability 0)
+  situations 1..4 = facing a bet (1 + 2*earlier_raise + river): fold / call / raise
+At the raise limit (`cap=True`) raise is removed and fold/call are scaled up to 100%.
+
+  TableModel   - fixed table (P_default, P_true)
+  LearnedModel - P_learned = (alpha * P_default + counts) / (alpha + N) per row (V3 11.2)
+"""
+
+import json
+import os
+
+import numpy as np
+
+from .buckets import NUM_BUCKETS
+from .engine import NUM_SITUATIONS
+
+CONFIG_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "config")
+
+
+def _apply_cap(p: np.ndarray) -> np.ndarray:
+    q = p.copy()
+    q[..., 2] = 0.0
+    return q / q.sum(axis=-1, keepdims=True)
+
+
+class OpponentModel:
+    """Interface: `table()` returns the current float[5, NUM_BUCKETS, 3] table."""
+
+    def table(self) -> np.ndarray:
+        raise NotImplementedError
+
+    def probs(self, situation: int, bucket: int, cap: bool = False) -> np.ndarray:
+        p = self.table()[situation, bucket]
+        return _apply_cap(p) if cap else p.copy()
+
+    def prob_matrix(self, situation: int, cap: bool, buckets: np.ndarray) -> np.ndarray:
+        """float[n, 3] for an array of buckets. Entries with bucket < 0 (blocked) get zeros."""
+        rows = self.table()[situation]
+        if cap:
+            rows = _apply_cap(rows)
+        b = np.asarray(buckets)
+        out = rows[np.maximum(b, 0)]
+        out[b < 0] = 0.0
+        return out
+
+
+class TableModel(OpponentModel):
+    def __init__(self, table: np.ndarray, name: str = ""):
+        table = np.asarray(table, dtype=float)
+        if table.shape != (NUM_SITUATIONS, NUM_BUCKETS, 3):
+            raise ValueError(f"bad table shape {table.shape}")
+        self._table = table
+        self._table.setflags(write=False)
+        self.name = name
+
+    def table(self) -> np.ndarray:
+        return self._table
+
+
+class LearnedModel(OpponentModel):
+    def __init__(self, prior: OpponentModel, alpha: float, name: str = "P_learned"):
+        self.prior = prior.table().copy()
+        self.alpha = float(alpha)
+        self.counts = np.zeros_like(self.prior)
+        self.name = name
+        self._cache = None
+
+    def table(self) -> np.ndarray:
+        if self._cache is None:
+            n = self.counts.sum(axis=-1, keepdims=True)
+            self._cache = (self.alpha * self.prior + self.counts) / (self.alpha + n)
+        return self._cache
+
+    def add(self, situation: int, bucket_weights: np.ndarray, action: int) -> None:
+        """Add one observation of `action`, spread over buckets by `bucket_weights` (sums to 1)."""
+        self.counts[situation, :, action] += bucket_weights
+        self._cache = None
+
+    def num_observations(self) -> float:
+        return float(self.counts.sum())
+
+    def copy(self) -> "LearnedModel":
+        m = LearnedModel.__new__(LearnedModel)
+        m.prior = self.prior.copy()
+        m.alpha = self.alpha
+        m.counts = self.counts.copy()
+        m.name = self.name
+        m._cache = None
+        return m
+
+
+def load_p_default(path: str = None) -> TableModel:
+    with open(path or os.path.join(CONFIG_DIR, "p_default.json")) as f:
+        d = json.load(f)
+    facing = np.array(d["facing_bet_fold_call_raise"], dtype=float)
+    nobody = np.array(d["nobody_bet_check_bet"], dtype=float)
+    t = np.zeros((NUM_SITUATIONS, NUM_BUCKETS, 3))
+    t[0, :, 1] = nobody[:, 0]
+    t[0, :, 2] = nobody[:, 1]
+    for s in range(1, NUM_SITUATIONS):
+        t[s] = facing
+    t /= t.sum(axis=-1, keepdims=True)
+    return TableModel(t, "P_default")
+
+
+def total_variation(a: OpponentModel, b: OpponentModel, weights: np.ndarray = None) -> float:
+    """Model error (V3 17.5): half the L1 distance per row, averaged with `weights` [5, B]."""
+    d = 0.5 * np.abs(a.table() - b.table()).sum(axis=-1)
+    if weights is None:
+        return float(d.mean())
+    w = np.asarray(weights, dtype=float)
+    return float((d * w).sum() / w.sum())
