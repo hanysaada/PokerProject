@@ -434,3 +434,12 @@ B buckets while the opponent keeps V3's 5-bucket P_true. 105 tests pass.
 |---|---|---|
 | A timing | 2026-11-05 | 12 parallel jobs on dev opponents: **0.064 s/hand under full load**. Estimates: B ~12 min, D ~28 min, E ~45 min, F ~14 min |
 | B tuning | 2026-11-05 | **stopped by request** after 18 of 48 jobs; partial raw files kept in results/tuning/raw/ (not used yet). Nothing frozen, steps C-F not started |
+| B tuning (resumed) | 2026-11-05 | finished (521 s for the remaining 30 jobs + MC check). Results in results/tuning/tuning.json |
+
+**Tuning result (step B), dev opponents D1-D4 only:**
+- alpha mean chips/hand: 1 -> 0.944, **5 -> 0.987 (best)**, 10 -> 0.956, 20 -> 0.985. Differences best - larger:
+  vs 10 = +0.031 [-0.029, +0.086], vs 20 = +0.003 [-0.052, +0.063] -> both within noise -> rule picks **alpha = 20**.
+  Performance is flat in alpha over this range.
+- MC agreement with 3000-sample decisions (300 spots): 200 -> 87.7%, 300 -> 87.0%, 500 -> 93.7%. None reaches 95%;
+  the code's fallback (largest candidate) gives **500**. This fallback was not written in the rule beforehand.
+- Awaiting user decision before freezing (step C).

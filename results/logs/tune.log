@@ -1,1 +1,62 @@
-48 jobs, 0 already done, running 48 on 12 workers -> /Users/hanysa/Desktop/poker/results/tuning
+48 jobs, 18 already done, running 30 on 12 workers -> /Users/hanysa/Desktop/poker/results/tuning
+  [1/30] alpha10_d2_run0 (166.4s)  elapsed 2.8 min, eta 80.5 min
+  [2/30] alpha10_d2_run1 (167.7s)  elapsed 2.8 min, eta 39.2 min
+  [3/30] alpha10_d2_run2 (168.5s)  elapsed 2.8 min, eta 25.3 min
+  [4/30] alpha10_d1_run1 (169.4s)  elapsed 2.8 min, eta 18.4 min
+  [5/30] alpha10_d1_run2 (172.3s)  elapsed 2.9 min, eta 14.4 min
+  [6/30] alpha10_d1_run0 (173.3s)  elapsed 2.9 min, eta 11.6 min
+  [7/30] alpha5_d4_run0 (199.2s)  elapsed 3.3 min, eta 10.9 min
+  [8/30] alpha5_d4_run1 (201.0s)  elapsed 3.4 min, eta 9.2 min
+  [9/30] alpha5_d3_run0 (202.6s)  elapsed 3.4 min, eta 7.9 min
+  [10/30] alpha5_d4_run2 (205.5s)  elapsed 3.4 min, eta 6.9 min
+  [11/30] alpha5_d3_run2 (206.2s)  elapsed 3.4 min, eta 5.9 min
+  [12/30] alpha5_d3_run1 (210.5s)  elapsed 3.5 min, eta 5.3 min
+  [13/30] alpha10_d4_run0 (186.9s)  elapsed 5.9 min, eta 7.8 min
+  [14/30] alpha20_d2_run0 (154.6s)  elapsed 6.0 min, eta 6.9 min
+  [15/30] alpha20_d1_run1 (159.3s)  elapsed 6.0 min, eta 6.0 min
+  [16/30] alpha10_d4_run2 (188.8s)  elapsed 6.0 min, eta 5.3 min
+  [17/30] alpha20_d1_run0 (163.8s)  elapsed 6.1 min, eta 4.6 min
+  [18/30] alpha10_d4_run1 (191.6s)  elapsed 6.1 min, eta 4.0 min
+  [19/30] alpha20_d1_run2 (161.4s)  elapsed 6.1 min, eta 3.5 min
+  [20/30] alpha10_d3_run0 (197.7s)  elapsed 6.1 min, eta 3.0 min
+  [21/30] alpha10_d3_run2 (196.6s)  elapsed 6.1 min, eta 2.6 min
+  [22/30] alpha20_d2_run1 (159.8s)  elapsed 6.1 min, eta 2.2 min
+  [23/30] alpha20_d2_run2 (156.6s)  elapsed 6.1 min, eta 1.9 min
+  [24/30] alpha10_d3_run1 (199.6s)  elapsed 6.1 min, eta 1.5 min
+  [25/30] alpha20_d4_run1 (102.8s)  elapsed 7.8 min, eta 1.6 min
+  [26/30] alpha20_d4_run0 (106.6s)  elapsed 7.8 min, eta 1.2 min
+  [27/30] alpha20_d4_run2 (105.2s)  elapsed 7.8 min, eta 0.9 min
+  [28/30] alpha20_d3_run0 (140.9s)  elapsed 8.3 min, eta 0.6 min
+  [29/30] alpha20_d3_run1 (137.4s)  elapsed 8.3 min, eta 0.3 min
+  [30/30] alpha20_d3_run2 (138.2s)  elapsed 8.3 min, eta 0.0 min
+{
+ "alpha_mean_chips": {
+  "1": 0.9437777777777777,
+  "5": 0.9872222222222223,
+  "10": 0.9563333333333334,
+  "20": 0.9845555555555555
+ },
+ "alpha_best": 5,
+ "alpha_diffs_vs_larger": {
+  "10": [
+   0.030888888888888966,
+   -0.02889999999999995,
+   0.08622499999999997
+  ],
+  "20": [
+   0.002666666666666817,
+   -0.05222222222222228,
+   0.06267222222222217
+  ]
+ },
+ "alpha_chosen": 20,
+ "mc_agreement_with_reference": {
+  "200": 0.8766666666666667,
+  "300": 0.87,
+  "500": 0.9366666666666666
+ },
+ "mc_reference": 3000,
+ "mc_chosen": 500,
+ "mc_spots": 300,
+ "seconds": 521
+}
