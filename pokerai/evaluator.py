@@ -70,7 +70,9 @@ def _eval_chunk(cards):
     m4 = (counts >= 4) @ _W
 
     bits = np.int64(1) << ranks
-    suit_masks = np.stack([np.where(suits == s, bits, 0).sum(axis=1) for s in range(4)], axis=1)
+    # OR (not sum) so a duplicated card cannot carry into a higher rank bit
+    suit_masks = np.stack([np.bitwise_or.reduce(np.where(suits == s, bits, 0), axis=1)
+                           for s in range(4)], axis=1)
     suit_counts = np.stack([(suits == s).sum(axis=1) for s in range(4)], axis=1)
     flush_suit = suit_counts.argmax(axis=1)
     has_flush = suit_counts.max(axis=1) >= 5
