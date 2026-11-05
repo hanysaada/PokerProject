@@ -443,3 +443,6 @@ B buckets while the opponent keeps V3's 5-bucket P_true. 105 tests pass.
 - MC agreement with 3000-sample decisions (300 spots): 200 -> 87.7%, 300 -> 87.0%, 500 -> 93.7%. None reaches 95%;
   the code's fallback (largest candidate) gives **500**. This fallback was not written in the rule beforehand.
 - Awaiting user decision before freezing (step C).
+- Literature check (docs/literature_notes.md): refs [5] Hoehn 2005 and [2] Bayes' Bluff use weak priors (2-6 imaginary
+  observations); [5] shows a strong prior (20) does clearly worse, especially when the prior is far from the opponent.
+  Billings et al. 1999 used 500 simulation trials ("quite stable"; 500 vs 2000 small; 100 too noisy).
