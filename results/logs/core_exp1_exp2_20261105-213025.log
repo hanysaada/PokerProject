@@ -1,0 +1,12 @@
+2026-11-05 21:30:25 52 jobs, 0 already done, running 52 on 8 workers -> /Users/hanysa/Desktop/poker/results/final
+  [1/52] sched_station_run3 (1061.1s)  elapsed 17.7 min, eta 902.3 min
+  [2/52] sched_station_run2 (1071.9s)  elapsed 17.9 min, eta 446.8 min
+  [3/52] sched_station_run1 (1072.0s)  elapsed 17.9 min, eta 291.9 min
+  [4/52] sched_station_run5 (1074.5s)  elapsed 17.9 min, eta 215.0 min
+  [5/52] sched_station_run4 (1075.2s)  elapsed 17.9 min, eta 168.5 min
+  [6/52] sched_station_run6 (1075.9s)  elapsed 17.9 min, eta 137.5 min
+  [7/52] sched_station_run7 (1076.7s)  elapsed 18.0 min, eta 115.4 min
+  [8/52] sched_station_run0 (1089.6s)  elapsed 18.2 min, eta 99.9 min
+  [9/52] static_generic_station (66.5s)  elapsed 19.0 min, eta 90.9 min
+  [10/52] static_reference_station (67.0s)  elapsed 19.0 min, eta 80.0 min
+  [11/52] static_minimax_station (79.3s)  elapsed 19.2 min, eta 71.5 min
