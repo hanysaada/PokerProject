@@ -318,3 +318,38 @@ Fewer runs and test hands mean wider confidence intervals; the report must say s
 
 ### Reference code (checking only)
 No public repository implements the learned bucket-action table with hard/soft updates and branch-specific Expectimax, so the core is written from scratch. External libraries (pokerkit, MIT; deuces, no license stated) are used only as correctness oracles in a throwaway environment, never copied or added as dependencies, so the claim "all algorithms written by us" stays true.
+
+---
+
+## 11. Implementation log (sections 1-8 done, 2026-11-05)
+
+Run everything: `python3 -m unittest discover -s tests -t .` (92 tests, ~1 min).
+Pipeline check: `python3 -m experiments.run_experiments --dry-run` (tiny sizes, results/dryrun/, not committed).
+
+| # | Section | Status | Key evidence |
+|---|---|---|---|
+| 1 | Cards + evaluator | done | 2,598,960 five-card category counts exact; 0 disagreements vs pokerkit on 20k pairs; 2.3M hands/s |
+| 2 | Engine | done | 0 mismatches vs pokerkit fixed-limit on 3,000 random hands (after the cap convention below); chips conserved over 20k random hands |
+| 3 | Buckets | done | river/turn equity exact vs brute force; pre-flop AA 0.854, 72o 0.347; ~20% per bucket per street |
+| 4 | Models + opponents | done | P_true tables = V3 9.2/9.3 within 1 point of rounding; V3 river example 57.2/40.8/2 |
+| 5 | Range + Monte Carlo | done | AKs vs QQ 0.46; raise -> stronger range; call range != raise range |
+| 6 | Expectimax + agents | done | V3 Ace-King example: Fold 0, Call +6.56, Raise +8.12; ~0.1 s/hand cold, ~0.035 warm -> full 4-street game kept |
+| 7 | Learning | done | V3 hard (0.331 -> 0.406 / 0.294) and soft (0.352/0.410/0.208/0.027/0.002) numbers; distance to P_true 0.19 -> 0.04 in 300 hands vs Station |
+| 8 | Harness + stats + plots | done | dry run of both experiments end to end; 0-hands point equals the generic agent exactly |
+| 9 | Tune, freeze, final runs | **not started** | |
+| 10 | Report | not started | |
+
+### Decisions taken during implementation (review these)
+1. **Game numbers:** blinds 1/2, raise unit 2 on every street, max 4 raises per round, unlimited stacks.
+2. **Raise cap counts the big blind** as the first pre-flop bet (casino rule: bet + 3 raises). pokerkit counts it differently; this is the only rules difference found.
+3. **Situation key:** `earlier raise` = at least 2 raises this round (so pre-flop, the big blind facing a small-blind raise is in the "re-raise" situation).
+4. **Minimax agent** uses P_default for hand reading and the minimum at opponent nodes.
+5. **1% floor** is applied by raising small entries to 1% and renormalizing; V3's printed tables sometimes took the 1% from one action, so a few cells differ by 1 point (e.g. TAG VS 1/30/69 vs V3 1/29/70).
+6. **Development opponents** blend the tight-player bluff factor (0.6) with x, like the other style numbers.
+7. **Flop buckets** average 60 runouts seeded by the board (deterministic); turn and river are exact.
+8. **Common random numbers:** in evaluation, the opponent's and the agent's random numbers are seeded by the deal index, so every agent and test point faces the same draws.
+9. **Style check finding:** with VPIP as the tight/loose line, the Calling Station lands on the tight side (VPIP 0.53 vs P_default 0.56) because it rarely bets when checked to; by fold-to-bet (0.19 vs 0.23) it is loose. All four types are in the right box with fold-to-bet. Labels are never used by decisions. The design was not changed.
+10. **Reference agent can lose to generic in small samples** (seen in the dry run); V3 already says it is not an upper bound.
+
+### Estimated compute for section 9
+Per learning run: 11 test points x 250 deals x 2 games + 1000 learning hands, about 5 minutes (evaluation boards repeat, so buckets are cached). 14 runs + 12 static-agent jobs on 12 cores: about 10-15 minutes.
