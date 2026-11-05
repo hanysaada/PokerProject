@@ -434,7 +434,7 @@ B buckets while the opponent keeps V3's 5-bucket P_true. 105 tests pass.
 |---|---|---|
 | A timing | 2026-11-05 | 12 parallel jobs on dev opponents: **0.064 s/hand under full load**. Estimates: B ~12 min, D ~28 min, E ~45 min, F ~14 min |
 | B tuning | 2026-11-05 | **stopped by request** after 18 of 48 jobs; partial raw files kept in results/tuning/raw/ (not used yet). Nothing frozen, steps C-F not started |
-| B tuning (resumed) | 2026-11-05 | finished (521 s for the remaining 30 jobs + MC check). Results in results/tuning/tuning.json |
+| B tuning (resumed) | 2026-11-05 | finished (521 s for the remaining 30 jobs + MC check). Results in results/tuning/tuning.json. Logs: results/logs/tune_run2_resumed.log; the first run's console log was overwritten on resume, rebuilt from the raw files as tune_run1_stopped_RECONSTRUCTED.log (all 48 raw results are intact). From now on every run writes its own timestamped log |
 
 **Tuning result (step B), dev opponents D1-D4 only:**
 - alpha mean chips/hand: 1 -> 0.944, **5 -> 0.987 (best)**, 10 -> 0.956, 20 -> 0.985. Differences best - larger:
