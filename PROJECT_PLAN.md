@@ -433,4 +433,4 @@ B buckets while the opponent keeps V3's 5-bucket P_true. 105 tests pass.
 | Step | Started | Result |
 |---|---|---|
 | A timing | 2026-11-05 | 12 parallel jobs on dev opponents: **0.064 s/hand under full load**. Estimates: B ~12 min, D ~28 min, E ~45 min, F ~14 min |
-| B tuning | 2026-11-05 | running (log results/logs/tune.log) |
+| B tuning | 2026-11-05 | **stopped by request** after 18 of 48 jobs; partial raw files kept in results/tuning/raw/ (not used yet). Nothing frozen, steps C-F not started |
