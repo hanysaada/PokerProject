@@ -526,3 +526,4 @@ timestamped logs; secondary-experiment runner; tests + dry runs for each.
 ### Phase 1 run log
 | Step | Started | Result |
 |---|---|---|
+| 1 (mc, precheck, evalsize, alpha) | 2026-11-05 20:54 | running in the background, 12 workers (experiments/run_dev_phase.sh) |
