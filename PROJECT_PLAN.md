@@ -407,3 +407,12 @@ Total roughly 1.5 hours wall clock, run in the background.
 1. Per-model bucket count refactor (+ tests that agent B and opponent B can differ).
 2. `experiments/tune.py` (step B), `experiments/exp3_buckets.py` (step E), variant runner (step F), freeze check (step C).
 3. Dry runs of each at tiny sizes.
+
+---
+
+## 13. Watching / playing hands manually (added 2026-11-05)
+- `python3 -m demos.play watch --agent adaptive --opponent nit --hands 5` - agent vs simulated opponent, Enter between
+  hands; prints both players' cards and buckets (spectator view), and at each agent decision the EV of every action and
+  the agent's belief about the opponent's bucket distribution. The adaptive agent learns as it plays.
+- `python3 -m demos.play play --agent generic` - you vs an agent (f / c / r, q to quit); shows your bucket each street.
+  Agents: minimax, generic, adaptive (learns from you). Options: `--seed`, `--mc` (Monte Carlo samples).
