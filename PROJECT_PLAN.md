@@ -365,3 +365,45 @@ Pipeline check: `python3 -m experiments.run_experiments --dry-run` (tiny sizes, 
 
 ### Estimated compute for section 9
 Per learning run: 11 test points x 250 deals x 2 games + 1000 learning hands, about 5 minutes (evaluation boards repeat, so buckets are cached). 14 runs + 12 static-agent jobs on 12 cores: about 10-15 minutes.
+
+---
+
+## 12. Experiment run plan (section 9) - agreed 2026-11-05, not started
+
+Principle: **two kinds of repetition**. (1) Same settings, different seeds = R runs; this measures luck and gives the
+confidence intervals. (2) Different settings = sensitivity/robustness; settings are chosen on development opponents
+only, frozen, and then every variation is run on the test opponents and **reported whatever it shows**. Nothing is
+tuned on test opponents or test deals.
+
+| Step | What | Size | Est. time (12 cores) |
+|---|---|---|---|
+| A | Timing check: one learning run at full per-hand cost, in parallel conditions | 1 run | ~2 min |
+| B | Tuning on D1-D4, dev deals: alpha in {1, 5, 10, 20}; MC samples in {200, 300, 500} (smallest whose decisions are stable). Rule fixed in advance: highest mean chips/hand at 100, 300, 1000 hands over D1-D4; within noise -> larger alpha | 4 alphas x 4 dev opp x 3 runs | ~10-15 min |
+| C | Freeze: write chosen values into config.json, record the config hash, commit; final scripts refuse to run on a different hash | - | - |
+| D | **Experiments 1 + 2** (core): Nit, TAG, Station, LAG; **R = 10 runs each**; 250 evaluation deals x 2 seat-swapped games; test points 0, 100, ..., 1000 | 40 learning runs + 12 static-agent jobs | ~20-25 min |
+| E | **Experiment 3 - number of buckets** (lecturer's suggestion): agent bucket count B in {2, 3, 4, 5, 6, 7, 8, 10}; opponent always plays its true V3 5-bucket P_true (only the agent's resolution changes); all four opponents; R = 5; test points 0, 100, 300, 1000; generic(B) and adaptive(B) per B, reference fixed | 8 B x 4 opp x 5 runs | ~40 min |
+| F | Robustness (Station, all reported): hard-only updates (R = 10); independent replication of Exp 2 with a new seed root (R = 10) | 2 variants | ~10 min |
+
+Total roughly 1.5 hours wall clock, run in the background.
+
+### Experiment 3 details
+- Question: how many buckets should the learning agent use? Too few loses detail, too many spreads 1,000 hands too thin.
+- Opponent: fixed, V3's P_true with 5 buckets for every B (so the opponent is identical across B).
+- Agent with B buckets: P_default interpolated to B (decision 11), P_learned starts from it.
+- Graph 1: x = bucket count B, y = chips/hand of the adaptive agent after 1,000 hands (mean of runs, 95% CI); also the
+  generic agent with B buckets and the reference line; one panel per opponent.
+- Graph 2: learning curves (0/100/300/1000 hands) for each B on the Station.
+- Reported number: best B per opponent and whether it differs significantly from B = 5 (paired bootstrap).
+- Code needed first: each model carries its own bucket count (agent and opponent can differ); currently one global.
+
+### Outputs (everything saved)
+- `results/tuning/`: alpha / MC tables + chosen values.
+- `results/final/`: Exp 1 + 2 per-deal chips for every run and test point, summary with Question A/B verdicts, figures.
+- `results/buckets/`: Exp 3 per-deal chips, summary, the two graphs.
+- `results/robustness/`: per variant curves + summaries.
+- Every file stores the config hash, seeds and timestamp; every step's outcome is logged in this plan (section 11/13).
+
+### To build before running
+1. Per-model bucket count refactor (+ tests that agent B and opponent B can differ).
+2. `experiments/tune.py` (step B), `experiments/exp3_buckets.py` (step E), variant runner (step F), freeze check (step C).
+3. Dry runs of each at tiny sizes.
