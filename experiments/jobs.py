@@ -111,8 +111,11 @@ def run_jobs(jobs, out_dir, workers=None, log=None, fresh=False, name=None):
     if todo:
         with Pool(workers) as pool:
             for k, (job_id, result) in enumerate(pool.imap_unordered(_run, todo), 1):
-                with open(os.path.join(raw, job_id + ".json"), "w") as f:
+                # atomic: a stop/crash mid-write can never leave a half file that looks finished
+                path = os.path.join(raw, job_id + ".json")
+                with open(path + ".tmp", "w") as f:
                     json.dump(result, f)
+                os.replace(path + ".tmp", path)
                 el = time.time() - t0
                 _log(f"  [{k}/{len(todo)}] {job_id} ({result['seconds']}s)  elapsed {el / 60:.1f} min, "
                      f"eta {el / k * (len(todo) - k) / 60:.1f} min")
