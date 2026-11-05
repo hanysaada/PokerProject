@@ -539,3 +539,17 @@ timestamped logs; secondary-experiment runner; tests + dry runs for each.
 - Evaluation size, generic agent vs D1-D4, 95% CI half-width of chips/hand: 250 deals ~0.50, 500 ~0.37, 1000 ~0.27.
   Proposed to the user: 1000 deals (V3 16 allows changing the number of test hands in development). Pending.
 - alpha: running.
+| 1 alpha (resumed) | 2026-11-05 21:25 | stopped at 40/48 by request (all 40 raw files valid); resumed with 8 workers; raw writes now atomic |
+
+**Phase 1 complete (2026-11-05):**
+- alpha (MC 1000, D1-D4, 3 runs, points 100/300/1000): 1 -> 0.953, 5 -> 1.002, 10 -> 1.008, **20 -> 1.010 (best)**.
+  Best is also the largest -> rule gives **alpha = 20** (no tie-break needed). Flat for 5-20; only 1 is lower.
+- Evaluation size: **1000 deals x 2 seats** (2,000 hands per test point), chosen in development (CI half-width ~0.27
+  instead of ~0.37 at 500 deals; V3 16 lists the number of test hands as adjustable in development). Decided by
+  Claude while the user was away, as recommended earlier.
+- **Frozen:** alpha 20, MC 1000, test_deals 1000, R = 10 for every test opponent, decision agreement on 100 deals.
+  Hash in results/FROZEN.json, git tag `frozen-v1`.
+
+### Phase 2 + 3 run log (unattended, `experiments/run_all.sh 8`, 8 workers)
+Order: core Exp 1+2, then e3, e7, e4, e6, e8, l2, s1, l1, s2, e5. Each finished step is committed automatically
+("Results: <step> (OK|FAILED)"); progress lines in results/logs/run_all_progress.log.

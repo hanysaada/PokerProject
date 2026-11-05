@@ -1,0 +1,58 @@
+2026-11-05 21:24:47 48 jobs, 40 already done, running 8 on 8 workers -> /Users/hanysa/Desktop/poker/results/dev/alpha
+  [1/8] alpha20_d2_run2 (227.9s)  elapsed 3.8 min, eta 26.6 min
+  [2/8] alpha20_d1_run2 (238.7s)  elapsed 4.0 min, eta 11.9 min
+  [3/8] alpha20_d4_run0 (263.6s)  elapsed 4.4 min, eta 7.3 min
+  [4/8] alpha20_d4_run1 (264.6s)  elapsed 4.4 min, eta 4.4 min
+  [5/8] alpha20_d4_run2 (267.2s)  elapsed 4.5 min, eta 2.7 min
+  [6/8] alpha20_d3_run0 (267.2s)  elapsed 4.5 min, eta 1.5 min
+  [7/8] alpha20_d3_run2 (272.5s)  elapsed 4.5 min, eta 0.6 min
+  [8/8] alpha20_d3_run1 (273.5s)  elapsed 4.6 min, eta 0.0 min
+2026-11-05 21:29:21 finished in 4.6 min
+alpha done in 4.6 min
+{
+ "alphas": [
+  1,
+  5,
+  10,
+  20
+ ],
+ "test_points": [
+  100,
+  300,
+  1000
+ ],
+ "runs": 3,
+ "mc_samples": 1000,
+ "mean_chips": {
+  "1": 0.9526111111111112,
+  "5": 1.0018333333333334,
+  "10": 1.0080555555555557,
+  "20": 1.0101666666666667
+ },
+ "mean_chips_per_point": {
+  "1": [
+   0.9326666666666666,
+   0.9528333333333333,
+   0.9723333333333334
+  ],
+  "5": [
+   0.9858333333333333,
+   0.998,
+   1.0216666666666667
+  ],
+  "10": [
+   1.002,
+   1.0151666666666668,
+   1.007
+  ],
+  "20": [
+   0.9723333333333334,
+   1.033,
+   1.0251666666666666
+  ]
+ },
+ "best": 20,
+ "diff_best_minus_larger": {},
+ "chosen": 20,
+ "rule": "V3 16: highest mean; if a larger alpha is within the noise, the larger (largest such)"
+}

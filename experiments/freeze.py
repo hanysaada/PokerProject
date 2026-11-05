@@ -29,6 +29,12 @@ def require_frozen(cfg: dict) -> str:
 
 
 def main():
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--test-deals", type=int, default=None,
+                    help="override the evaluation size chosen in development (V3 16 allows this in development)")
+    ap.add_argument("--reason", default="")
+    args = ap.parse_args()
     dev = os.path.join(harness.ROOT, "results", "dev")
     with open(os.path.join(dev, "mc.json")) as f:
         mc = json.load(f)
@@ -42,7 +48,7 @@ def main():
         cfg = json.load(f)
     cfg["alpha"] = alpha["chosen"]
     cfg["mc_samples"] = mc["chosen"]
-    cfg["test_deals"] = evalsize["chosen_deals"]
+    cfg["test_deals"] = args.test_deals or evalsize["chosen_deals"]
     cfg["runs"] = {o: 10 for o in cfg["opponents"]}
     cfg["agreement_deals"] = 100
     cfg["_note"] = "FROZEN for final runs (PROJECT_PLAN section 15, phase 1 step 5). Do not edit; results/FROZEN.json holds the hash."
@@ -53,7 +59,8 @@ def main():
     os.makedirs(os.path.dirname(FROZEN_FILE), exist_ok=True)
     with open(FROZEN_FILE, "w") as f:
         json.dump({"config_hash": h, "frozen_at": time.strftime("%Y-%m-%d %H:%M:%S"),
-                   "alpha": cfg["alpha"], "mc_samples": cfg["mc_samples"]}, f, indent=2)
+                   "alpha": cfg["alpha"], "mc_samples": cfg["mc_samples"], "test_deals": cfg["test_deals"],
+                   "runs": cfg["runs"], "test_deals_reason": args.reason}, f, indent=2)
     print(f"frozen: alpha={cfg['alpha']} mc_samples={cfg['mc_samples']} test_deals={cfg['test_deals']} "
           f"runs={cfg['runs']} hash={h}")
     print("now commit and tag:  git add -A && git commit -m 'Freeze config' && git tag frozen-v1")

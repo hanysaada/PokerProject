@@ -1,0 +1,14 @@
+{
+  "config_hash": "125920cb3849",
+  "frozen_at": "2026-11-05 21:30:10",
+  "alpha": 20,
+  "mc_samples": 1000,
+  "test_deals": 1000,
+  "runs": {
+    "station": 10,
+    "nit": 10,
+    "tag": 10,
+    "lag": 10
+  },
+  "test_deals_reason": "dev CI half-width 500 deals ~0.37 vs 1000 deals ~0.27 chips/hand; V3 16 allows the number of test hands to change in development"
+}
