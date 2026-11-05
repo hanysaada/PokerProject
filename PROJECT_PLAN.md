@@ -446,3 +446,70 @@ B buckets while the opponent keeps V3's 5-bucket P_true. 105 tests pass.
 - Literature check (docs/literature_notes.md): refs [5] Hoehn 2005 and [2] Bayes' Bluff use weak priors (2-6 imaginary
   observations); [5] shows a strong prior (20) does clearly worse, especially when the prior is far from the opponent.
   Billings et al. 1999 used 500 simulation trials ("quite stable"; 500 vs 2000 small; 100 too noisy).
+
+---
+
+## 15. REDESIGN of the experiments to follow V3 exactly (2026-11-05) - supersedes section 12
+
+Reason: re-reading V3 sections 9.4, 11.2, 16 and 17 showed the section-12 plan drifted from the design. Time is no
+longer a constraint, so the 2-3 day scope cuts (section 10) are dropped. Earlier tuning results (section 14) are
+discarded (they remain in git history, commit 7f3a919).
+
+### Differences found and fixed
+| V3 | Section 12 plan | Now |
+|---|---|---|
+| MC samples chosen from {200, 500, 1000} | {200, 300, 500} | {200, 500, 1000} |
+| alpha and MC chosen in the same dev phase | alpha tuned at MC 300 | MC first, then alpha at the chosen MC |
+| ~1,000 test hands per test point, chosen in development | 500 | 500 deals x 2 seats = 1,000 hands; dev reports the CI width this gives |
+| R = 10 runs | 5 / 3 | 10 for every test opponent |
+| Calling Station headline, others if time permits | all four, fewer runs | all four, R = 10 |
+| Opponent check: 10,000 hands vs the GENERIC AGENT (9.4) | 2,000 vs a P_default bot | 10,000 vs the generic agent |
+| Metrics 17.5: model error, decision agreement with reference, share of possible improvement, type identification, learning-time winnings | 2 of 5 | all 5 |
+| Secondary E3-E8 (time permitting) | dropped | all included |
+| Freeze: config committed and TAGGED | hash only | hash + git tag |
+
+### Phase 1 - development (D1-D4, dev seeds only; tuning allowed here, nowhere else)
+1. **Pre-check (V3 9.4):** each test type plays 10,000 hands vs the generic agent; VPIP and AF must fall in the right
+   box of the V3 section 6 table (dividing lines = VPIP and AF of a P_default player, measured once). Uses only the
+   opponent's own numbers. Reported whatever it shows.
+2. **MC sample count** from {200, 500, 1000}: rule (fixed now) = smallest count whose decisions agree with
+   3000-sample decisions in >= 95% of 300 dev spots; if none, the largest. Decision time per count is recorded.
+3. **Evaluation size:** 500 deals x 2 seats (V3's 1,000 test hands). Record the 95% CI half-width of chips/hand of
+   the generic agent vs D1-D4 for 250 / 500 / 1000 deals, for the report.
+4. **alpha** from {1, 5, 10, 20} (V3 16 rule, verbatim): learning schedule vs D1-D4, 3 runs each, test points 100, 300,
+   1000, dev deals; highest mean chips/hand over test points and opponents; if a larger alpha is within the noise
+   (paired bootstrap 95% CI of the difference contains 0), take the larger one.
+5. **Freeze:** alpha, MC, search depth, P_default, opponent tables, bucket data in config/ + data/; hash in
+   results/FROZEN.json; commit + git tag `frozen-v1`. Final scripts refuse to run on another hash.
+
+### Phase 2 - core experiments (test opponents Nit, TAG, Station, LAG; test seeds; frozen config)
+- **Experiment 1** (Question A) and **Experiment 2** (Question B) exactly as V3 17.2-17.3: R = 10, test points 0, 100,
+  ..., 1000, 500 test deals x 2 seats per point, frozen copies never learn, same deals for every agent.
+- Metrics (V3 17.5): primary = chips/hand; diagnostics = model error (visit-weighted half-L1 to P_true), decision
+  agreement with the reference agent (on the first 100 test deals of each test point), share of possible improvement
+  (adaptive - generic) / (reference - generic) (only when the denominator's CI is above 0), type identification,
+  winnings during learning per 100-hand block.
+- Success criteria as V3 17.5 (already in config.json).
+
+### Phase 3 - secondary experiments (V3 17.6 + lecturer + user), all reported whatever they show
+| ID | Experiment | Setup |
+|---|---|---|
+| E3 | Opponent-type identification | from the Exp 2 learning hands: hands until the VPIP/AF box is correct (no extra games) |
+| E4 | MC sample count | N = 100, 500, 1000, 5000 per decision: equity estimation error, decision time, decision stability |
+| E5 | Expectimax depth | one step (no opponent reply; pot-odds EV) vs end of round (frozen config) vs deeper (into the next street, sampled cards); Station, R = 5 |
+| E6 | Starting model | Exp 2 with the equal-probability model instead of P_default; all four, R = 5 |
+| E7 | Sanity check | opponent plays exactly P_default: curve should stay flat and model error small; R = 10 |
+| E8 | Style-switching opponent | Nit for 100 hands, then LAG (our reading of V3's "tight, then aggressive"); fading counts (count <- 0.98 count + new) vs no fading; R = 10 |
+| L1 | Number of buckets (lecturer) | agent B in {2,3,4,5,6,7,8,10}, opponent fixed at V3's 5-bucket P_true; all four, R = 5, points 0/100/300/1000 |
+| L2 | Hard-only vs hard+soft updates (lecturer) | Exp 2 with hard_only; all four, R = 10 |
+| S1 | alpha sensitivity (user) | Exp 2 with each alpha in {1, 5, 10, 20} on the test opponents; all four, R = 5, points 0/100/300/1000 (the frozen alpha remains the one used for the core results) |
+| S2 | Independent replication | Exp 1+2 with a new seed root (new learning hands and test deals); all four, R = 10 |
+
+### Compute (rough, at ~0.1 s/hand under full load; refined after the MC choice)
+Phase 1 ~30-40 min; Phase 2 ~1.5 h; Phase 3 ~5-7 h. Every job is saved separately and resumable; each run has its
+own timestamped log in results/logs/. `--workers` can lower the load.
+
+### Code to add
+decision-agreement shadow evaluation; share of improvement; type identification tracking; equal-probability prior;
+P_default opponent; switching opponent + fading counts; depth variants (one step, deeper); git tag at freeze;
+timestamped logs; secondary-experiment runner; tests + dry runs for each.
