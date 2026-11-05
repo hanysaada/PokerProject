@@ -416,3 +416,21 @@ Total roughly 1.5 hours wall clock, run in the background.
   the agent's belief about the opponent's bucket distribution. The adaptive agent learns as it plays.
 - `python3 -m demos.play play --agent generic` - you vs an agent (f / c / r, q to quit); shows your bucket each street.
   Agents: minimax, generic, adaptive (learns from you). Options: `--seed`, `--mc` (Monte Carlo samples).
+
+---
+
+## 14. Experiment execution log
+
+Scripts (all dry-run tested, 0542474): `experiments/timing.py` (A), `tune.py` (B), `freeze.py` (C),
+`run_experiments.py` (D), `exp3_buckets.py` (E), `robustness.py` (F). Shared runner `experiments/jobs.py` saves every
+job's raw result (per-deal chips, seeds, config hash, seconds) in `<out>/raw/<job>.json` as soon as it finishes and
+skips finished jobs on restart. Logs in `results/logs/`. Final scripts refuse to run unless the config hash equals
+`results/FROZEN.json`.
+
+Code change for Exp 3: every opponent model carries its own bucket count (`model.num_buckets`), so the agent can use
+B buckets while the opponent keeps V3's 5-bucket P_true. 105 tests pass.
+
+| Step | Started | Result |
+|---|---|---|
+| A timing | 2026-11-05 | 12 parallel jobs on dev opponents: **0.064 s/hand under full load**. Estimates: B ~12 min, D ~28 min, E ~45 min, F ~14 min |
+| B tuning | 2026-11-05 | running (log results/logs/tune.log) |
