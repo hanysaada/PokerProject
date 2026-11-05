@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+# documents (kept locally, not part of the code repo)
+*.pdf
+# large generated outputs; final summary tables/figures are added deliberately
+results/raw/

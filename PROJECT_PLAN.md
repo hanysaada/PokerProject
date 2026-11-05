@@ -1,0 +1,320 @@
+# Adaptive Poker Agent - Implementation Plan
+
+Source of truth for the design: `AI_Poker_Design_Document_v3.pdf` ("V3"). This plan only says
+**how and in what order we build it**. It adds no new algorithms or experiments. Where V3 is silent
+and we must choose a value, it is marked **[DECIDE]** with a proposed default (Section 9).
+
+Stack: Python 3.12, standard library + numpy, matplotlib for plots. No other dependencies.
+
+---
+
+## 1. What we are building (one paragraph)
+
+A heads-up Texas Hold'em engine, four simulated opponents (hidden P_true), and four agents that
+share one Monte Carlo + Expectimax engine and differ only in the opponent model they plug in
+(minimax / P_default / P_learned / P_true). Then two experiments: (1) compare the four agents,
+(2) learning curve of the adaptive agent at 0, 100, ..., 1000 observed hands.
+
+---
+
+## 2. Repository layout (fresh start)
+
+```
+poker/
+  PROJECT_PLAN.md
+  config/
+    config.json            all parameters (game, alpha, MC samples, seeds, ...). Frozen before final runs.
+    p_default.json         P_default table (copied from V3 section 10)
+    p_true_styles.json     c(k), r(k), bet-when-nobody tables (copied from V3 section 9)
+  data/
+    preflop_buckets.npy    bucket for each of the 1326 hole-card combos (built once)
+    bucket_cutoffs.json    equity cut-offs per street (built once)
+  pokerai/
+    cards.py               card encoding, combos, deck helpers
+    evaluator.py           7-card hand evaluator (vectorized)
+    buckets.py             equity, cut-offs, bucket lookup + cache
+    engine.py              game rules as pure functions
+    models.py              TableModel (P_default, P_true), LearnedModel (P_learned)
+    opponents.py           builds P_true from style numbers, SimOpponent
+    hand_range.py          weighted range over 1326 combos, Bayes reweighting, branching
+    montecarlo.py          equity against a weighted range
+    expectimax.py          depth-limited search (avg or min at opponent nodes)
+    agents.py              Agent interface + the four agent configurations
+    learning.py            HandRecord, hard update, soft update
+    stats.py               bootstrap confidence intervals
+  experiments/
+    harness.py             deals, seat swap, play_hand, evaluate, learning schedule
+    dev_tune.py            alpha / MC-sample tuning on development opponents
+    exp1.py  exp2.py       the two core experiments
+    plots.py
+  tests/                   one test file per module (Section 7)
+  results/                 JSON/CSV per run + final figures (never edited by hand)
+```
+
+Everything old in the folder (previous code and documents) is not part of this layout.
+
+---
+
+## 3. Module specifications
+
+### 3.1 cards.py
+- Card = int 0..51. `rank = c >> 2` (0 = '2' ... 12 = 'A'), `suit = c & 3`. Ints keep numpy vectorization easy.
+- `COMBOS`: array (1326, 2) of all hole-card pairs; `combo_index[c1][c2]`; `blocked_mask(cards) -> bool[1326]` (combos that contain any given card).
+- `parse("As")`, `to_str(c)` for readable tests and logs.
+- Deck helpers: seeded shuffle (numpy `Generator`), "remaining cards" excluding a set.
+
+### 3.2 evaluator.py
+- `eval7(cards[..., 7]) -> int array`, higher = better; ties give equal scores. Score = category * 15^5 + tiebreak digits (kickers in order).
+- Fully vectorized (rank-count and suit-count based; straights via bitmask). This is the hot path of the whole project.
+- `showdown(holeA, holeB, board) -> +1 / 0 / -1`.
+- **Speed gate** (Phase 1): >= ~300k evaluations/second. If it is much slower, stop and revisit the plan (Section 8).
+
+### 3.3 engine.py (rules as pure functions)
+Design so Expectimax can copy/step states freely.
+
+- `Deal(hole0, hole1, board5, seed)`: all cards fixed up front from a seed.
+- `Public` (frozen dataclass): `street` (0..3), `board_visible`, `contrib[2]` (total chips this hand), `to_act`, `to_call`, `raises` (this round), `acted` (who has acted this round), `folded` (None or player), `round_over`, `button`.
+- Actions: `FOLD=0`, `CALL=1` (check if `to_call == 0`), `RAISE=2` (bet if `to_call == 0`).
+- `legal_actions(pub)`: no bet -> {CALL(check), RAISE(bet)}; facing bet -> {FOLD, CALL, RAISE}; raise cap reached -> {FOLD, CALL}.
+- `situation(pub) -> 0..4` (the learning/model key):
+  - 0 = nobody has bet (`to_call == 0`)
+  - facing a bet: 1 + 2*earlier_raise + river, with `earlier_raise = (raises >= 2)`, `river = (street == 3)` -> values 1..4. Total 5 situations.
+  - The big blind counts as the bet the small blind faces pre-flop; a bet is a raise over 0 (V3 section 1).
+- `cap_reached(pub)` is a separate flag; at the cap the model's Raise probability is removed and Fold/Call renormalized (V3 section 1).
+- `apply_action(pub, a) -> pub'`: updates contributions and turn. When the round closes it sets `round_over=True` **without** revealing cards (the search needs this).
+- `next_street(pub, deal)`: reveals the next board cards, resets round state, sets who acts first (post-flop: non-button first; pre-flop: button/small blind first).
+- `payoff(pub, deal) -> (p0, p1)`: chips won/lost over the hand (stack_end - stack_start); handles fold, showdown, split pots. Zero-sum.
+- `view(pub, deal, player) -> PlayerView`: **only** what that player may see (own hole cards, visible board, history, pot). The opponent's hole cards are absent. Agents and models only ever receive a `PlayerView` (this is how "P_true never reaches the agent" is enforced structurally).
+- Stacks are large enough to never run out (no all-in logic) **[DECIDE game parameters]**.
+
+### 3.4 buckets.py
+- Strength of a hole+board on a street = equity vs a uniformly random opponent hand with the remaining board random (V3 section 7). Pre-flop uses no board.
+- **Pre-flop:** compute equity for the 169 hand classes once (Monte Carlo, many samples), expand to the 1326 combos, cut at weighted quintiles (each bucket = 20% of combos). Save `data/preflop_buckets.npy`.
+- **Flop/turn/river cut-offs:** per street, sample many random (hole, board) pairs, compute equity, take the 20/40/60/80 percentiles. Save `data/bucket_cutoffs.json`. Built once, then frozen.
+- `bucket(hole, board) -> 0..4` (0 = Very Weak ... 4 = Very Strong).
+- `bucket_all(board, blocked) -> int[1326]` for the hand-reading step, **cached per board**.
+- Must be **deterministic**: same (hole, board) always gives the same bucket (seeded equity sampling, or exact enumeration on the river). Buckets never depend on P_learned.
+- `NUM_BUCKETS` is read from config (default 5) so the lecturer's "bucket count as a hyperparameter" suggestion stays cheap. Do not run a sweep unless we choose to (Section 9).
+- **Speed gate** (Phase 3): computing all buckets for a new flop must take well under ~0.1 s.
+
+### 3.5 models.py (one interface for all opponent models)
+Every model answers: `probs(situation, bucket, cap_reached) -> float[3]` over `[fold, call/check, raise/bet]`, with illegal actions at 0 and the rest summing to 1. Vectorized form: `prob_matrix(situation, cap_reached, buckets[n]) -> [n, 3]`.
+
+- `TableModel(table[5 situations, 5 buckets, 3])`: fixed table. Used for **P_default** and **P_true**.
+- `LearnedModel(prior=P_default, alpha)`: holds `counts[5, 5, 3]`.
+  `probs = (alpha * prior + counts) / (alpha + N)` per row (V3 section 11.2).
+  - `copy()` for freezing; `update(...)` only called in learning hands.
+  - Row counts start at 0, so a fresh LearnedModel equals P_default exactly.
+- The worst-case/minimax agent does not need a model for the min operator, but see Section 9 about its hand reading.
+
+### 3.6 opponents.py
+- `build_p_true(x_loose, y_aggressive) -> TableModel` from the V3 section 9 recipe:
+  `c(k) = (1-x) c_tight + x c_loose`, `r(k) = (1-y) r_passive + y r_aggressive`, then
+  Fold = 1 - c, Call = c(1 - r), Raise = c * r, with the situation adjustments (re-raise, river, cap) and a 1% floor per legal action.
+- Test types are the corners: Nit (0,0), TAG (0,1), Calling Station (1,0), LAG (1,1) (x = loose, y = aggressive).
+- Development opponents D1-D4: (x, y) in {0.25, 0.75}^2.
+- `SimOpponent(table, seed)`: given its own `PlayerView` (own hole cards), computes `bucket`, reads its row, samples an action from its own seeded RNG. Never adapts.
+- All numbers are copied from V3 sections 9.1-9.4 into `config/p_true_styles.json`. No new numbers.
+
+### 3.7 hand_range.py
+- `Range`: `w[1326]` weights (non-negative, normalized). Initialized uniform over combos not blocked by visible cards.
+- `observe(model, pub_before, action, bucket_vec)`: multiply `w[h]` by `model.probs(situation, bucket(h), cap)[action]`, renormalize (hand reading, V3 section 11.7). Blocked combos stay at 0 as new cards appear.
+- `response_probs(model, pub, bucket_vec) -> float[3]`: `P(r) = sum_h w[h] * P(r | bucket(h), situation)`.
+- `branch(model, pub, r, bucket_vec) -> Range`: `b_r(h) ∝ b(h) * P(r | bucket(h), situation)` (branch-specific ranges, V3 section 12.3).
+- `bucket_mass(bucket_vec) -> float[5]`: total weight per bucket (used by the soft update).
+
+### 3.8 montecarlo.py
+- `equity(hero_hole, board, range, n, rng) -> float`: sample an opponent hand from the range, deal the rest of the board at random, compare with `eval7`; ties count 1/2. Vectorized over `n` samples. Seeded `Generator`.
+- Sample count `n` comes from config (tuned in the dev phase from {200, 500, 1000}).
+
+### 3.9 expectimax.py
+- Value of a node = chips gained relative to our stack at the root decision (so Fold at the root = 0).
+- Tree = the rest of the current betting round (V3 section 12.2). Nodes:
+  - **Our node:** max over legal actions.
+  - **Opponent node:** `sum_r P(r) * V(child_r)` (Expectimax) or `min_r V(child_r)` (worst-case baseline). `P(r)` from `response_probs`; the child uses `branch(...)`.
+  - **Fold by the opponent:** we win the current pot: `pot - c_since_root`.
+  - **Fold by us:** `-c_since_root`.
+  - **Round closes (call/check):** Monte Carlo leaf with the **branch's** range: `V = p_win * pot_final - c_since_root`, where `p_win` counts ties as 1/2 (checked against V3 section 14: `0.52*28 - 8`). Future betting rounds are not searched (V3 simplification).
+- No chance nodes needed because the tree stops at the end of the round.
+- Returns `{action: EV}` and the argmax. Ties broken deterministically (fixed order) so runs reproduce.
+
+### 3.10 agents.py
+One class, parameterized, so the four agents provably share all code except the opponent model:
+
+| Agent | Opponent-node operator | Model used for hand reading + reactions | Learns |
+|---|---|---|---|
+| (a) Worst-case / minimax | min | P_default for ranges **[DECIDE]** | no |
+| (b) Generic Expectimax | average | P_default | no |
+| (c) Adaptive (ours) | average | LearnedModel (starts = P_default) | yes, only in learning hands |
+| (d) Reference | average | P_true | no |
+
+Interface: `begin_hand(view)`, `act(view) -> action` (also exposes the EV dict for logging), `end_hand(record)` (learning agent updates; others ignore).
+
+### 3.11 learning.py
+- `HandRecord`: our hole cards, final visible board, and for every **opponent decision**: street, situation, cap flag, action, board visible at that decision; plus the opponent's hole cards **only if shown at showdown**.
+- Each opponent decision = one observation, added to its own (situation, bucket, action) cell.
+- **Hard update** (cards shown): for each decision, `bucket = bucket(opp_hole, board_at_decision)`; `counts[situation, bucket, action] += 1`.
+- **Soft update** (cards hidden): for each decision, weights over buckets = `bucket_mass` of the hand's final range (built with the model **as it was before this hand**, using all of the opponent's actions in the hand), buckets computed on the board at that decision; `counts[situation, k, action] += weight_k` for each k (weights sum to 1).
+- Both use the pre-hand model; the model is updated only after all observations of the hand are computed, so a hand never influences its own update.
+- Mode flag `hard_and_soft` / `hard_only` exists in config (for the lecturer's ablation; default = both).
+- `freeze(model) -> model.copy()` used by the evaluation harness.
+
+### 3.12 stats.py
+- `bootstrap_ci(values, n_boot=2000, alpha=0.05)` and paired-difference version. Resampling unit = **test deal** (both seat orders together) and **run**. Seeded.
+
+### 3.13 experiments/
+- **Deals:** `make_deals(seed_stream, n)`. Streams: `LEARN(run, j)`, `DEV`, `TEST`. Seed ranges never overlap.
+- **Seat swap:** each test deal is played twice with seats and hole cards swapped (V3 section 17.1); the pair's chip results are summed.
+- `play_hand(agent, opponent, deal, button) -> (agent_chips, HandRecord)`.
+- `evaluate(agent, opponent_factory, deals) -> per-deal chips[]` (agent frozen, no learning).
+- `learn_schedule(run_seed, opponent, test_deals, hands=1000, step=100)`: loop: evaluate frozen copy, play 100 learning hands (updating), repeat; returns the 11 test-point results for that run.
+- **Exp 1:** agents (a), (b), (d) evaluated once per opponent (they do not learn); agent (c) = frozen model after 1000 learning hands, for each of R runs. Output per-deal chips and paired bootstrap differences.
+- **Exp 2:** the learning curve for the Calling Station first (headline), then Nit/TAG/LAG if time allows. Output: mean of R runs with 95% band, plus flat lines for (a), (b), (d).
+- **Diagnostic (cheap):** model distance between P_learned and P_true at each test point; winnings during learning per 100-hand block.
+- Parallelism: runs are independent, use `multiprocessing` (stdlib), one seed stream per run.
+- Every result file stores the config hash and seeds so any number can be regenerated.
+
+---
+
+## 4. Build order (phases, with acceptance tests)
+
+Each phase ends with its tests passing before the next starts.
+
+| # | Phase | Deliverable | Done when |
+|---|---|---|---|
+| 0 | Decisions + setup | Section 9 resolved, folders, `config.json`, `git init` (or config hashing) | all [DECIDE] items answered |
+| 1 | Cards + evaluator | `cards.py`, `evaluator.py` | 5-card category counts match known totals; 7-card = best of 21 five-card subsets on random samples; speed gate met |
+| 2 | Engine | `engine.py` + random-agent self-play | chips conserved in 100k random hands; legal-action, cap, blind, order and split-pot tests pass; `view()` never leaks hidden cards |
+| 3 | Buckets | `buckets.py`, `data/*` | each bucket holds ~20% of hands per street; determinism test; speed gate met |
+| 4 | Models + opponents | `models.py`, `opponents.py`, config tables | every row sums to 1; illegal actions are 0; Nit/TAG/Station/LAG rows match V3 tables; 10k-hand self-play of each style gives VPIP/AF in the expected boxes |
+| 5 | Range + Monte Carlo | `hand_range.py`, `montecarlo.py` | MC equity of known matchups (AKs vs QQ ~ 46/54) within tolerance; reweighting concentrates on strong buckets after a raise; branch ranges differ (call vs raise) |
+| 6 | Expectimax + agents | `expectimax.py`, `agents.py` | reproduces V3 worked example order of magnitude (Fold 0, Call ~ +6.6, Raise ~ +8.1 with stated inputs); each agent plays full hands vs each opponent without errors; **speed benchmark** recorded |
+| 7 | Learning | `learning.py` | synthetic test: feed known-bucket samples from a known table, `P_learned -> table`; alpha=large keeps P_default; hard and soft each add exactly 1 observation per decision; frozen copy unchanged by evaluation |
+| 8 | Harness + stats | `harness.py`, `stats.py`, plots | dry run of Exp 1 and Exp 2 on tiny sizes produces the figures end to end |
+| 9 | Dev phase | `dev_tune.py` | alpha in {1,5,10,20} and MC samples in {200,500,1000} chosen with the rule fixed in advance; evaluation-hand count chosen; config frozen (tag/hash) |
+| 10 | Final runs | `exp1.py`, `exp2.py` | all result files + figures; nothing tuned after this point |
+| 11 | Write-up | report | results, honest negatives, limitations |
+
+**Rough effort** (two people, working sessions of a few hours): P0 0.5, P1 1-2, P2 2, P3 1-2, P4 1-2, P5 1-2, P6 2-3, P7 1-2, P8 1-2, P9 1-2 (plus compute), P10 compute-bound, P11 1-2. Total about 15-22 sessions. Compute time dominates P9-P10 (V3 estimates ~3 hours CPU per test opponent at 0.1 s/hand, parallelizable across runs).
+
+**Suggested split after Phase 2** (interfaces frozen):
+- Person 1: opponents, models, learning, harness, stats, experiments.
+- Person 2: evaluator/buckets (P1, P3), range, Monte Carlo, Expectimax, agents.
+- Joint: Phase 0, Phase 6 integration, Phase 9-11.
+
+---
+
+## 5. Reproducibility and honesty rules (from V3 sections 16-19)
+
+- Three seed families: learning, development, test. They never overlap.
+- All tuning happens on D1-D4 and dev deals only. Test deals and the four test types are untouched until the config is frozen.
+- Frozen means: `config.json` hash (or git tag) recorded in every result file; final runs refuse to start if the hash differs from the recorded one.
+- The success criteria are written into `config.json` before the final runs: Question A yes if the adaptive agent beats generic and worst-case with a 95% interval entirely above 0; Question B yes if chips/hand at 1000 hands exceeds 0 hands with a 95% interval entirely above 0. Negative or mixed results are reported the same way.
+- P_true is only imported by `opponents.py`, the Reference agent factory, and the measurement code. A test greps the import graph to enforce this.
+
+---
+
+## 6. Parameters (all in config.json)
+
+| Parameter | Value | Where fixed |
+|---|---|---|
+| Buckets | 5 | before any experiment |
+| Situations | 5 (25 rows x 3 actions) | V3 |
+| alpha | chosen from {1, 5, 10, 20} | dev phase |
+| MC samples per leaf | chosen from {200, 500, 1000} | dev phase |
+| Search depth | rest of current betting round | V3 |
+| Runs R | 10 | V3 |
+| Learning hands / test points | 1000 / 0, 100, ..., 1000 (11 points) | V3 |
+| Evaluation hands per test point | ~1000 (chosen in dev from CI width) | dev phase |
+| Bootstrap | 2000 resamples, 95% | V3 |
+| Game (blinds, raise unit, cap, stacks) | see Section 9 | Phase 0 |
+
+---
+
+## 7. Test plan (summary)
+
+- **cards/evaluator:** known 5-card category totals (2,598,960 hands), 7-card vs brute-force best-of-21, ties, wheel straight (A-2-3-4-5), flush vs straight flush, kickers.
+- **engine:** chip conservation, zero-sum payoffs, blinds, who acts first pre/post-flop, raise cap, `situation()` for each of the 5 cases (including pre-flop blind and limped big blind option), fold and showdown payoffs, split pot, `view()` hides opponent cards.
+- **buckets:** ~20% per bucket, monotonic in equity, deterministic, same hand can change bucket across streets.
+- **models/opponents:** rows normalized; illegal actions zero; V3 numbers reproduced; seeded reproducibility; opponents never change.
+- **range/MC:** blocked cards get zero weight; reweighting direction; call-range != raise-range; MC converges as samples grow.
+- **expectimax:** terminal values (fold, round-closing call); worked example; min vs average operator; deterministic tie-break.
+- **learning:** V3 section 19 checklist: P_learned changes only from observed hands, test games never update, hard/soft each add exactly 1, soft weights use the pre-hand model, convergence on synthetic data, alpha limits (0 data = P_default).
+- **harness:** same test deals for every agent, seat swap symmetry, frozen copy not mutated, seeds reproduce results exactly.
+
+---
+
+## 8. Risks and fallbacks
+
+| Risk | Early warning | Fallback (in order) |
+|---|---|---|
+| Python too slow for MC + buckets | speed gates in P1, P3, P6 | fewer MC samples; precompute/cached bucket tables; `multiprocessing`; fewer runs R; shortened game (pre-flop + flop only, V3's own fallback). Numba or C extensions would break the "numpy only" rule - ask before using |
+| High variance, CI too wide | dev-phase CI width | more evaluation deals (cheap for non-learning agents) |
+| Adaptive agent does not beat generic | learning curve flat in dev | check alpha, soft-update correctness (synthetic test), then report honestly |
+| Soft-update bug biases learning | synthetic convergence test fails | fix before any experiment; keep hard-only mode as comparison |
+| Scope creep | new idea mid-project | only after Exp 1 and 2 are done |
+
+Known simplifications kept from V3 (to state in the report): leaf value ignores later betting rounds; opponent model is a single best estimate, not a full Bayesian posterior; opponents depend only on bucket + 3 situation features (no position, no bet size).
+
+---
+
+## 9. Decisions needed in Phase 0 [DECIDE]
+
+1. **Game parameters** (V3 only says "fixed"): proposed small blind 1, big blind 2, one fixed raise unit of 2, max 4 raises per round (a bet counts as the first), stacks 200 (never binding, so no all-in logic), button alternates with the seat swap.
+2. **Minimax agent's hand reading:** V3 says the four agents differ only in how they treat the opponent's turns. Proposed: the minimax agent uses P_default for ranges and only replaces the average with a minimum. Alternative: uniform random range.
+3. **Bucket equity method:** proposed deterministic seeded Monte Carlo (exact enumeration on the river) with the sample size set by the speed gate.
+4. **Lecturer suggestions:** keep `NUM_BUCKETS` and the hard-only mode configurable now (cheap). Only run a bucket-count sweep or a hard-vs-soft comparison if time remains after Exp 1 and 2. A bucket sweep would also need a rule for building P_default when the bucket count is not 5.
+5. **Versioning:** the folder is not a git repo. Proposed `git init` and tag the frozen config; otherwise config hashing only.
+6. **Deadline / how much compute we have**, to set R, evaluation hands and which opponents get a full learning curve.
+7. **Work split** (Section 4 is a proposal).
+8. **Count at the raise cap:** V3 adds an opponent's fold/call at the cap to the "earlier raise" row, where Raise was impossible; this slightly lowers that row's Raise estimate. Proposed: follow V3 as written and note it as a limitation.
+
+---
+
+## 10. Working method and section plan (2-3 day schedule)
+
+Claude writes the code; Hany and Mohammad review and steer. The project is built one section at a time.
+
+### Protocol for every section
+1. **Mini design note** - Claude posts the interfaces and anything uncertain (~10 lines); reviewers reply OK or correct it.
+2. **Build** - Claude implements the section and its tests (plain `unittest`, no extra dependencies).
+3. **Demo** - Claude shows real output (printed hands, tables, numbers) and the single command to rerun it. Reviewers check the demo against poker knowledge and V3; reading the code is optional.
+4. **Approval** - reviewers approve or request changes. The next section starts only after approval.
+
+### Sections
+
+| # | Section | What is built | What the reviewers check |
+|---|---|---|---|
+| 1 | Cards + evaluator | card encoding, fast vectorized 7-card ranking | tests pass; sample hands ranked correctly; speed number; cross-check against an external reference evaluator (throwaway environment, not a dependency) |
+| 2 | Game engine | heads-up rules: blinds, order, bet/raise cap, showdown, payoffs, hidden-card views | printed hand transcripts; confirm rules and game numbers (blinds 1/2, raise 2, cap 4); a few scripted hands compared with an external engine |
+| 3 | Buckets | equity, 5 buckets per street, saved cut-offs | table of example hands -> bucket on each street; ~20% of hands per bucket |
+| 4 | Models + opponents | P_default, P_true for Nit/TAG/Station/LAG, simulated opponent, P_learned table | our tables printed next to V3's; each style plays as expected |
+| 5 | Hand reading + Monte Carlo | weighted range, Bayes reweighting, branch ranges, equity estimate | known matchups (AK vs QQ ~ 46/54); range strengthens after a raise; call range != raise range |
+| 6 | Expectimax + the 4 agents | the search; minimax / generic / adaptive / reference agents | V3's Ace-King example reproduced; EVs printed for a few spots; full hands vs every opponent; speed benchmark and the game-size decision |
+| 7 | Learning | hand records, hard and soft updates, freeze | V3's own numbers reproduced (hard: 0.331 -> 0.406 / 0.294; soft: 0.352 / 0.410 / 0.208 / 0.027 / 0.002); synthetic data converges |
+| 8 | Experiment harness | deals, seat swap, learning schedule, bootstrap, plots | tiny dry run of both experiments end to end, with a figure |
+| 9 | Tune, freeze, final runs | small tuning check, frozen config, Experiments 1 and 2 on 12 cores | the config file, then result tables and figures |
+| 10 | Report | results, honest limitations | read-through |
+
+### Schedule
+- **Day 1:** sections 1-4.
+- **Day 2:** sections 5-8.
+- **Day 3:** sections 9-10.
+
+Sections 6 and 9 are the ones that could slip: section 6 decides the game size (full four streets or the pre-flop + flop fallback), and section 9 depends on compute.
+
+### Scope cuts for the 2-3 day version
+
+| Item | Full plan | 2-3 day version |
+|---|---|---|
+| Runs R | 10 | 5 for the Calling Station (headline curve), 3 for the other opponents |
+| Test hands per point | ~1000 | ~400-500 |
+| Tuning | alpha in {1,5,10,20}, MC samples in {200,500,1000} | one small check on 1-2 dev opponents; alpha = 5, MC ~ 200-300 unless it clearly fails |
+| Game | 4 streets | 4 streets if speed allows, otherwise pre-flop and flop (V3 fallback) |
+| Lecturer's suggestions (bucket count, hard-only vs hard+soft) | optional | future work; code keeps them as config switches |
+| Extra diagnostics | model distance and learning-time winnings | model distance only |
+
+Fewer runs and test hands mean wider confidence intervals; the report must say so. About 90k hands in total; at 0.1-0.5 s per hand on 12 cores this is roughly 1-2 hours of compute.
+
+### Reference code (checking only)
+No public repository implements the learned bucket-action table with hard/soft updates and branch-specific Expectimax, so the core is written from scratch. External libraries (pokerkit, MIT; deuces, no license stated) are used only as correctness oracles in a throwaway environment, never copied or added as dependencies, so the claim "all algorithms written by us" stays true.
