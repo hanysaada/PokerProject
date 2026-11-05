@@ -1,0 +1,81 @@
+2026-11-05 21:04:21 4 jobs, 0 already done, running 4 on 12 workers -> /Users/hanysa/Desktop/poker/results/dev/evalsize
+  [1/4] generic_d2 (136.3s)  elapsed 2.3 min, eta 6.8 min
+  [2/4] generic_d1 (137.4s)  elapsed 2.3 min, eta 2.3 min
+  [3/4] generic_d4 (155.6s)  elapsed 2.6 min, eta 0.9 min
+  [4/4] generic_d3 (156.5s)  elapsed 2.6 min, eta 0.0 min
+2026-11-05 21:06:58 finished in 2.6 min
+evalsize done in 2.6 min
+{
+ "generic_agent_ci": {
+  "d1": {
+   "250": {
+    "mean": 1.198,
+    "half_width": 0.49212499999999937,
+    "sd_per_deal": 4.109177210756138
+   },
+   "500": {
+    "mean": 1.059,
+    "half_width": 0.36153749999999996,
+    "sd_per_deal": 4.1399634775189
+   },
+   "1000": {
+    "mean": 1.239,
+    "half_width": 0.25926249999999995,
+    "sd_per_deal": 4.080751343996781
+   }
+  },
+  "d2": {
+   "250": {
+    "mean": 0.848,
+    "half_width": 0.552025,
+    "sd_per_deal": 4.64036939396529
+   },
+   "500": {
+    "mean": 1.105,
+    "half_width": 0.38057499999999983,
+    "sd_per_deal": 4.396718921485554
+   },
+   "1000": {
+    "mean": 1.115,
+    "half_width": 0.2752749999999999,
+    "sd_per_deal": 4.306718335673094
+   }
+  },
+  "d3": {
+   "250": {
+    "mean": 0.698,
+    "half_width": 0.5141249999999996,
+    "sd_per_deal": 4.099637068861772
+   },
+   "500": {
+    "mean": 1.018,
+    "half_width": 0.3830125,
+    "sd_per_deal": 4.345623647968098
+   },
+   "1000": {
+    "mean": 1.138,
+    "half_width": 0.26553124999999994,
+    "sd_per_deal": 4.305867682186308
+   }
+  },
+  "d4": {
+   "250": {
+    "mean": 0.52,
+    "half_width": 0.5090499999999998,
+    "sd_per_deal": 4.221003135497475
+   },
+   "500": {
+    "mean": 0.688,
+    "half_width": 0.38002499999999995,
+    "sd_per_deal": 4.310663480170838
+   },
+   "1000": {
+    "mean": 0.883,
+    "half_width": 0.26551249999999993,
+    "sd_per_deal": 4.3515798564713535
+   }
+  }
+ },
+ "chosen_deals": 500,
+ "note": "500 deals x 2 seats = V3's 1,000 test hands; widths are reported, not used to tune"
+}

@@ -527,3 +527,15 @@ timestamped logs; secondary-experiment runner; tests + dry runs for each.
 | Step | Started | Result |
 |---|---|---|
 | 1 (mc, precheck, evalsize, alpha) | 2026-11-05 20:54 | running in the background, 12 workers (experiments/run_dev_phase.sh) |
+
+**Phase 1 results so far (2026-11-05):**
+- MC (dev, 300 spots): agreement with 3000-sample decisions 200 -> 90.7%, 500 -> 94.3%, 1000 -> 93.3%; none >= 95% ->
+  rule fallback (largest) = **1000**. Seconds per decision 0.029 / 0.031 / 0.034 (3000: 0.046): MC is a small part of
+  the cost.
+- Pre-check (10,000 hands each vs the generic agent): dividing lines (P_default player) VPIP 0.727, AF 0.709.
+  Nit 0.576/0.331 tight-passive; TAG 0.577/1.088 tight-aggressive; Station 0.781/0.261 loose-passive;
+  LAG 0.774/0.907 loose-aggressive -> **all four in the right box** (the section-11 VPIP anomaly was an artefact of the
+  earlier non-V3 procedure). Lines saved to data/type_lines.json.
+- Evaluation size, generic agent vs D1-D4, 95% CI half-width of chips/hand: 250 deals ~0.50, 500 ~0.37, 1000 ~0.27.
+  Proposed to the user: 1000 deals (V3 16 allows changing the number of test hands in development). Pending.
+- alpha: running.

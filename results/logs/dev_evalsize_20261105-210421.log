@@ -1,0 +1,6 @@
+2026-11-05 21:04:21 4 jobs, 0 already done, running 4 on 12 workers -> /Users/hanysa/Desktop/poker/results/dev/evalsize
+  [1/4] generic_d2 (136.3s)  elapsed 2.3 min, eta 6.8 min
+  [2/4] generic_d1 (137.4s)  elapsed 2.3 min, eta 2.3 min
+  [3/4] generic_d4 (155.6s)  elapsed 2.6 min, eta 0.9 min
+  [4/4] generic_d3 (156.5s)  elapsed 2.6 min, eta 0.0 min
+2026-11-05 21:06:58 finished in 2.6 min
