@@ -53,11 +53,14 @@ def observations(model, record):
     return obs
 
 
-def update(model, record, mode: str = "hard_and_soft") -> int:
-    """Add the observations of one learning hand to a LearnedModel. Returns how many."""
-    if mode == "hard_only" and record.opp_hole is None:
+def update(model, record, mode: str = "hard_and_soft", decay: float = None) -> int:
+    """Add the observations of one learning hand to a LearnedModel. Returns how many.
+    decay (V3 E8): fade all earlier counts by this factor once per hand, before adding the new ones."""
+    obs = [] if (mode == "hard_only" and record.opp_hole is None) else observations(model, record)
+    if decay is not None:
+        model.fade(decay)
+    if not obs:
         return 0
-    obs = observations(model, record)
     for situation, weights, action in obs:
         model.add(situation, weights, action)
     return len(obs)

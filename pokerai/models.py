@@ -100,6 +100,11 @@ class LearnedModel(OpponentModel):
         self.counts[situation, :, action] += bucket_weights
         self._cache = None
 
+    def fade(self, factor: float) -> None:
+        """count <- factor * count (V3 E8: fading old observations for a style-switching opponent)."""
+        self.counts *= factor
+        self._cache = None
+
     def num_observations(self) -> float:
         return float(self.counts.sum())
 
@@ -127,6 +132,15 @@ def load_p_default(path: str = None, num_buckets: int = None) -> TableModel:
         t[s] = facing
     t /= t.sum(axis=-1, keepdims=True)
     return TableModel(t, "P_default")
+
+
+def equal_probability_model(num_buckets: int = None) -> TableModel:
+    """V3 10.1 / E6: every legal action equally likely (check/bet 1/2 each, fold/call/raise 1/3 each)."""
+    n = buckets.num_buckets() if num_buckets is None else num_buckets
+    t = np.zeros((NUM_SITUATIONS, n, 3))
+    t[0, :, 1:] = 0.5
+    t[1:] = 1.0 / 3.0
+    return TableModel(t, "equal_probability")
 
 
 def total_variation(a: OpponentModel, b: OpponentModel, weights: np.ndarray = None) -> float:

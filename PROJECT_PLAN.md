@@ -513,3 +513,16 @@ own timestamped log in results/logs/. `--workers` can lower the load.
 decision-agreement shadow evaluation; share of improvement; type identification tracking; equal-probability prior;
 P_default opponent; switching opponent + fading counts; depth variants (one step, deeper); git tag at freeze;
 timestamped logs; secondary-experiment runner; tests + dry runs for each.
+
+### Implementation status (section 15)
+- Code: `experiments/dev_phase.py` (phase 1: mc, precheck, evalsize, alpha), `freeze.py` (phase 1 step 5),
+  `run_experiments.py` (phase 2, now with decision agreement, share of improvement, type identification),
+  `secondary.py` (phase 3: e3-e8, l1, l2, s1, s2). Old `tune.py`, `exp3_buckets.py`, `robustness.py` removed.
+- Library additions: fading counts, equal-probability prior, P_default / switching opponents (`OpponentSpec`),
+  Expectimax depth variants (`one_step`, `round`, `next_street`), agent from saved counts, shadow evaluation.
+- Every step and every experiment dry-run successfully; 115 tests pass.
+- Logs: one timestamped file per run in results/logs/ (dry runs in the ignored results/dryrun_logs/).
+
+### Phase 1 run log
+| Step | Started | Result |
+|---|---|---|

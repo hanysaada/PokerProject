@@ -89,6 +89,34 @@ def p_true(type_name: str, styles: dict = None, num_buckets: int = None) -> Tabl
     return build_p_true(spec["loose"], spec["aggressive"], st, name=type_name, num_buckets=num_buckets)
 
 
+def opponent_model(name: str, num_buckets: int = None):
+    """Fixed opponent strategies by name: test/dev types, or 'p_default' (V3 E7 sanity check)."""
+    if name == "p_default":
+        from .models import load_p_default
+        return load_p_default(num_buckets=num_buckets)
+    return p_true(name, num_buckets=num_buckets)
+
+
+class OpponentSpec:
+    """Which strategy the opponent uses at learning hand i (and at a test point after i hands).
+    'nit'                -> always nit
+    'switch:nit:lag:100' -> nit for the first 100 hands, then lag (V3 E8)"""
+
+    def __init__(self, spec: str, num_buckets: int = None):
+        self.spec = spec
+        parts = spec.split(":")
+        if parts[0] == "switch":
+            self.before = opponent_model(parts[1], num_buckets)
+            self.after = opponent_model(parts[2], num_buckets)
+            self.switch_at = int(parts[3])
+        else:
+            self.before = self.after = opponent_model(spec, num_buckets)
+            self.switch_at = 10 ** 12
+
+    def model_at(self, hands_played: int):
+        return self.before if hands_played < self.switch_at else self.after
+
+
 class SimOpponent:
     """Plays from a fixed table. Looks only at its own PlayerView. Never adapts."""
 

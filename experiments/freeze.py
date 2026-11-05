@@ -29,13 +29,23 @@ def require_frozen(cfg: dict) -> str:
 
 
 def main():
-    with open(os.path.join(harness.ROOT, "results", "tuning", "tuning.json")) as f:
-        tuning = json.load(f)
+    dev = os.path.join(harness.ROOT, "results", "dev")
+    with open(os.path.join(dev, "mc.json")) as f:
+        mc = json.load(f)
+    with open(os.path.join(dev, "alpha.json")) as f:
+        alpha = json.load(f)
+    with open(os.path.join(dev, "evalsize.json")) as f:
+        evalsize = json.load(f)
+    if not os.path.exists(os.path.join(harness.ROOT, "data", "type_lines.json")):
+        raise SystemExit("run the precheck step first (it writes data/type_lines.json)")
     with open(harness.CONFIG_FILE) as f:
         cfg = json.load(f)
-    cfg["alpha"] = tuning["alpha_chosen"]
-    cfg["mc_samples"] = tuning["mc_chosen"]
-    cfg["_note"] = "FROZEN for final runs (section 12 step C). Do not edit; results/FROZEN.json holds the hash."
+    cfg["alpha"] = alpha["chosen"]
+    cfg["mc_samples"] = mc["chosen"]
+    cfg["test_deals"] = evalsize["chosen_deals"]
+    cfg["runs"] = {o: 10 for o in cfg["opponents"]}
+    cfg["agreement_deals"] = 100
+    cfg["_note"] = "FROZEN for final runs (PROJECT_PLAN section 15, phase 1 step 5). Do not edit; results/FROZEN.json holds the hash."
     with open(harness.CONFIG_FILE, "w") as f:
         json.dump(cfg, f, indent=2)
         f.write("\n")
@@ -44,7 +54,9 @@ def main():
     with open(FROZEN_FILE, "w") as f:
         json.dump({"config_hash": h, "frozen_at": time.strftime("%Y-%m-%d %H:%M:%S"),
                    "alpha": cfg["alpha"], "mc_samples": cfg["mc_samples"]}, f, indent=2)
-    print(f"frozen: alpha={cfg['alpha']} mc_samples={cfg['mc_samples']} hash={h}")
+    print(f"frozen: alpha={cfg['alpha']} mc_samples={cfg['mc_samples']} test_deals={cfg['test_deals']} "
+          f"runs={cfg['runs']} hash={h}")
+    print("now commit and tag:  git add -A && git commit -m 'Freeze config' && git tag frozen-v1")
 
 
 if __name__ == "__main__":
