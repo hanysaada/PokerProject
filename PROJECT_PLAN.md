@@ -555,3 +555,26 @@ Order: core Exp 1+2, then e3, e7, e4, e6, e8, l2, s1, l1, s2, e5. Each finished 
 ("Results: <step> (OK|FAILED)"); progress lines in results/logs/run_all_progress.log.
 | paused | 2026-11-05 22:01 | stopped by request during core Exp 1+2: 11 of 52 jobs saved (all valid, no partial files). Resume: `./experiments/run_all.sh 8` (skips finished jobs) |
 | resumed | 2026-11-06 12:09 | `./experiments/run_all.sh 8` |
+
+### CORE RESULTS - Experiments 1 + 2 (finished 2026-11-06 13:14, 65 min for the last 41 jobs)
+Chips per hand on 1,000 test deals x 2 seats, R = 10 learning runs, 95% bootstrap CIs; adaptive = frozen after 1,000 hands.
+
+| Opponent | minimax | generic | adaptive | reference | adaptive - generic (paired) | Q_A | 1000 - 0 hands | Q_B |
+|---|---|---|---|---|---|---|---|---|
+| Station | +0.33 | +0.67 | **+0.87** | +0.89 | **+0.20 [+0.07, +0.33]** | **yes** | **+0.20 [+0.07, +0.33]** | **yes** |
+| Nit | +0.22 | +1.25 | +1.28 | +1.35 | +0.03 [-0.07, +0.13] | no | +0.03 [-0.07, +0.13] | no |
+| TAG | +0.06 | +1.21 | +1.24 | +1.30 | +0.03 [-0.12, +0.18] | no | +0.03 [-0.12, +0.18] | no |
+| LAG | +0.22 | +1.13 | +1.17 | +1.22 | +0.04 [-0.10, +0.18] | no | +0.04 [-0.10, +0.18] | no |
+
+- vs worst-case/minimax the adaptive agent wins clearly everywhere (+0.54 to +1.18 chips/hand, all CIs above 0).
+- **Station (pre-registered headline):** both questions YES. Most of the gain comes in the first 200 hands
+  (0.67 -> 0.76 -> 0.85), then flat at the reference level; **share of possible improvement 0.92**.
+- **Nit, TAG, LAG:** even the perfect-model reference is not significantly better than generic
+  (reference - generic CIs include 0), i.e. P_default is already close enough for decisions, so there is little to
+  gain; the adaptive agent sits between generic and reference, not significant. Reported as negative per the rules.
+- Model error falls for every opponent (Station 0.19 -> 0.035, Nit 0.24 -> 0.056, TAG 0.19 -> 0.074, LAG 0.13 -> 0.065):
+  the agent does learn the opponent; it only pays off in chips where the default model is badly wrong.
+- Decision agreement with the reference rises: Station 0.79 -> 0.90, Nit 0.87 -> 0.91, TAG 0.88 -> 0.93, LAG 0.87 -> 0.88.
+- E3 type identification: all four types correctly labelled at 1,000 hands in 10/10 runs; median ~20-30 hands for
+  Nit/TAG, longer and more variable for Station and LAG (up to 310 / 540 hands).
+- Figures: results/final/learning_curve_<opp>.png, results/final/exp1.png; secondary/e3/e3_type_identification.png.
