@@ -1,0 +1,117 @@
+{
+ "per_opponent": {
+  "station": {
+   "hands_until_correct_per_run": [
+    20,
+    60,
+    100,
+    20,
+    160,
+    30,
+    140,
+    20,
+    310,
+    130
+   ],
+   "correct_at_end_fraction": 1.0,
+   "final_labels": [
+    "loose-passive",
+    "loose-passive",
+    "loose-passive",
+    "loose-passive",
+    "loose-passive",
+    "loose-passive",
+    "loose-passive",
+    "loose-passive",
+    "loose-passive",
+    "loose-passive"
+   ],
+   "expected": "loose-passive"
+  },
+  "nit": {
+   "hands_until_correct_per_run": [
+    20,
+    20,
+    30,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20
+   ],
+   "correct_at_end_fraction": 1.0,
+   "final_labels": [
+    "tight-passive",
+    "tight-passive",
+    "tight-passive",
+    "tight-passive",
+    "tight-passive",
+    "tight-passive",
+    "tight-passive",
+    "tight-passive",
+    "tight-passive",
+    "tight-passive"
+   ],
+   "expected": "tight-passive"
+  },
+  "tag": {
+   "hands_until_correct_per_run": [
+    20,
+    20,
+    50,
+    20,
+    40,
+    20,
+    20,
+    20,
+    20,
+    30
+   ],
+   "correct_at_end_fraction": 1.0,
+   "final_labels": [
+    "tight-aggressive",
+    "tight-aggressive",
+    "tight-aggressive",
+    "tight-aggressive",
+    "tight-aggressive",
+    "tight-aggressive",
+    "tight-aggressive",
+    "tight-aggressive",
+    "tight-aggressive",
+    "tight-aggressive"
+   ],
+   "expected": "tight-aggressive"
+  },
+  "lag": {
+   "hands_until_correct_per_run": [
+    350,
+    30,
+    540,
+    20,
+    50,
+    70,
+    160,
+    50,
+    130,
+    20
+   ],
+   "correct_at_end_fraction": 1.0,
+   "final_labels": [
+    "loose-aggressive",
+    "loose-aggressive",
+    "loose-aggressive",
+    "loose-aggressive",
+    "loose-aggressive",
+    "loose-aggressive",
+    "loose-aggressive",
+    "loose-aggressive",
+    "loose-aggressive",
+    "loose-aggressive"
+   ],
+   "expected": "loose-aggressive"
+  }
+ }
+}
+e3 done in 0.0 min -> /Users/hanysa/Desktop/poker/results/secondary/e3
