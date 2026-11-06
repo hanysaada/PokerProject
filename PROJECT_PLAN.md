@@ -664,3 +664,37 @@ Chips/hand at 100 / 300 / 1000 hands (0 hands = 0.67 / 1.25 / 1.21 / 1.13 for ev
   no prior, a few noisy hands mislead the model. alpha 5-20 behave alike. Matches the dev-phase tuning (only alpha 1
   was clearly lower) and is consistent with [5]'s "weak prior" range for 200-hand matches, since our matches are
   longer (1000 hands).
+
+### L1 number of buckets (finished 21:52; opponent always V3's 5-bucket P_true; R = 5; adaptive at 1000 hands)
+| B | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 10 | reference |
+|---|---|---|---|---|---|---|---|---|---|
+| Station | 0.73 | 0.82 | 0.86 | 0.87 | **0.89** | 0.84 | 0.87 | 0.84 | 0.89 |
+| Nit | 1.27 | 1.27 | **1.31** | 1.28 | 1.29 | 1.24 | 1.26 | 1.29 | 1.35 |
+| TAG | 1.19 | 1.19 | 1.25 | 1.22 | 1.28 | 1.28 | **1.29** | 1.26 | 1.30 |
+| LAG | 0.88 | 1.06 | 1.11 | **1.17** | 1.12 | 1.12 | 1.11 | 1.16 | 1.22 |
+- No bucket count is significantly better than 5 for any opponent (all paired CIs vs B = 5 contain 0).
+- Too few is clearly worse: B = 2 loses significantly vs Station (-0.14 [-0.24, -0.02]) and LAG (-0.29 [-0.46, -0.13]),
+  B = 3 vs LAG (-0.12 [-0.23, -0.01]). Above 5, 1,000 hands spread too thin to help.
+- Answer to the lecturer: at least 4-5 buckets are needed; 5 is a good choice; the best B per opponent (6, 4, 8, 5) is
+  within noise of 5.
+- Figures: results/secondary/l1/l1_bucket_count.png, l1_curves_<opp>.png.
+
+### S2 independent replication (finished 23:13; new seed root: new learning hands AND new test deals; R = 10)
+| Opponent | generic | adaptive | reference | adaptive - generic | Q_A | Q_B |
+|---|---|---|---|---|---|---|
+| Station | 0.79 | 0.80 | 0.82 | +0.01 [-0.15, +0.15] | no | no |
+| Nit | 1.52 | 1.40 | 1.43 | -0.12 [-0.25, -0.00] | no | no |
+| TAG | 1.44 | 1.61 | 1.65 | **+0.17 [+0.01, +0.33]** | yes | yes |
+| LAG | 1.36 | 1.43 | 1.40 | +0.07 [-0.07, +0.23] | no | no |
+- **The chip results do NOT replicate cleanly.** The headline Station gain (+0.20 in the core) is +0.01 here; TAG,
+  not significant in the core, is significant here; Nit is slightly negative (borderline).
+- The LEARNING itself replicates exactly: model error at 1000 hands Station 0.035 (core 0.035), Nit 0.057 (0.056),
+  TAG 0.078 (0.074), LAG 0.062 (0.065); decision agreement with the reference rises the same way.
+- Interpretation: the true chip effect of learning is small (about +0.0 to +0.2 chips/hand) and comparable to the
+  noise of one 1,000-deal test set; each single test set's CI is honest but each one alone is a noisy estimate.
+  Pooling both test sets (2,000 deals, paired): Station **+0.11 [+0.01, +0.20]**, TAG +0.10 [-0.00, +0.21],
+  LAG +0.06 [-0.05, +0.16], Nit -0.04 [-0.12, +0.04].
+- The core "share of possible improvement 0.92" (Station) should not be quoted as a robust number.
+- Report wording: learning reliably improves the model of every opponent; it turns into a small chip gain that is
+  significant for the Calling Station only when both test sets are pooled; the generic agent is already close to the
+  perfect-model reference for these opponents with this decision engine.
