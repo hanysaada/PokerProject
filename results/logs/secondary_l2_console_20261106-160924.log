@@ -1,1 +1,337 @@
 2026-11-06 16:09:24 88 jobs, 0 already done, running 88 on 8 workers -> /Users/hanysa/Desktop/poker/results/secondary/l2
+  [1/88] hard_and_soft_station_run3 (986.4s)  elapsed 16.4 min, eta 1430.9 min
+  [2/88] hard_and_soft_station_run2 (989.9s)  elapsed 16.5 min, eta 709.7 min
+  [3/88] hard_and_soft_station_run6 (993.5s)  elapsed 16.6 min, eta 469.3 min
+  [4/88] hard_and_soft_station_run1 (993.5s)  elapsed 16.6 min, eta 347.9 min
+  [5/88] hard_and_soft_station_run4 (994.7s)  elapsed 16.6 min, eta 275.3 min
+  [6/88] hard_and_soft_station_run5 (995.6s)  elapsed 16.6 min, eta 226.9 min
+  [7/88] hard_and_soft_station_run7 (997.8s)  elapsed 16.6 min, eta 192.5 min
+  [8/88] hard_and_soft_station_run0 (1007.2s)  elapsed 16.8 min, eta 167.9 min
+  [9/88] hard_only_station_run1 (829.0s)  elapsed 30.4 min, eta 266.7 min
+  [10/88] hard_and_soft_station_run8 (846.0s)  elapsed 30.5 min, eta 238.3 min
+  [11/88] hard_and_soft_station_run9 (855.0s)  elapsed 30.8 min, eta 215.3 min
+  [12/88] hard_only_station_run0 (906.6s)  elapsed 31.7 min, eta 200.6 min
+  [13/88] hard_only_station_run3 (904.6s)  elapsed 31.7 min, eta 182.7 min
+  [14/88] hard_only_station_run2 (908.2s)  elapsed 31.7 min, eta 167.7 min
+  [15/88] hard_only_station_run4 (911.4s)  elapsed 31.8 min, eta 154.9 min
+  [16/88] hard_only_station_run5 (904.9s)  elapsed 31.9 min, eta 143.4 min
+  [17/88] static_generic_station (67.5s)  elapsed 32.8 min, eta 137.0 min
+  [18/88] static_reference_station (68.0s)  elapsed 32.9 min, eta 127.8 min
+  [19/88] hard_and_soft_nit_run0 (743.1s)  elapsed 44.2 min, eta 160.6 min
+  [20/88] hard_and_soft_nit_run1 (751.7s)  elapsed 44.4 min, eta 151.0 min
+  [21/88] hard_and_soft_nit_run2 (747.0s)  elapsed 45.3 min, eta 144.4 min
+  [22/88] hard_and_soft_nit_run3 (746.9s)  elapsed 45.3 min, eta 135.9 min
+  [23/88] hard_only_station_run6 (909.5s)  elapsed 45.5 min, eta 128.7 min
+  [24/88] hard_only_station_run7 (911.2s)  elapsed 45.7 min, eta 122.0 min
+  [25/88] hard_only_station_run8 (914.7s)  elapsed 46.0 min, eta 115.9 min
+  [26/88] hard_only_station_run9 (902.9s)  elapsed 46.7 min, eta 111.4 min
+  [27/88] hard_and_soft_nit_run4 (650.4s)  elapsed 55.1 min, eta 124.4 min
+  [28/88] hard_and_soft_nit_run5 (640.5s)  elapsed 55.1 min, eta 118.0 min
+  [29/88] hard_and_soft_nit_run6 (634.5s)  elapsed 55.8 min, eta 113.6 min
+  [30/88] hard_and_soft_nit_run7 (639.8s)  elapsed 56.0 min, eta 108.2 min
+  [31/88] hard_and_soft_nit_run8 (731.8s)  elapsed 57.7 min, eta 106.2 min
+  [32/88] hard_and_soft_nit_run9 (736.0s)  elapsed 58.0 min, eta 101.5 min
+  [33/88] hard_only_nit_run0 (782.5s)  elapsed 59.0 min, eta 98.4 min
+  [34/88] hard_only_nit_run1 (785.7s)  elapsed 59.8 min, eta 95.0 min
+  [35/88] hard_only_nit_run2 (681.9s)  elapsed 66.4 min, eta 100.6 min
+  [36/88] hard_only_nit_run3 (683.4s)  elapsed 66.5 min, eta 96.0 min
+  [37/88] static_generic_nit (50.8s)  elapsed 67.3 min, eta 92.7 min
+  [38/88] static_reference_nit (50.1s)  elapsed 67.3 min, eta 88.6 min
+  [39/88] hard_only_nit_run5 (682.9s)  elapsed 67.3 min, eta 84.6 min
+  [40/88] hard_only_nit_run4 (692.9s)  elapsed 67.4 min, eta 80.8 min
+  [41/88] hard_only_nit_run6 (685.4s)  elapsed 69.2 min, eta 79.3 min
+  [42/88] hard_only_nit_run7 (691.3s)  elapsed 69.5 min, eta 76.1 min
+  [43/88] hard_only_nit_run8 (679.4s)  elapsed 70.4 min, eta 73.6 min
+  [44/88] hard_only_nit_run9 (674.9s)  elapsed 71.1 min, eta 71.1 min
+  [45/88] hard_and_soft_tag_run0 (706.0s)  elapsed 79.0 min, eta 75.5 min
+  [46/88] hard_and_soft_tag_run1 (705.8s)  elapsed 79.1 min, eta 72.2 min
+  [47/88] hard_and_soft_tag_run2 (708.2s)  elapsed 79.2 min, eta 69.0 min
+  [48/88] hard_and_soft_tag_run3 (709.7s)  elapsed 79.2 min, eta 66.0 min
+  [49/88] hard_and_soft_tag_run4 (712.0s)  elapsed 81.0 min, eta 64.5 min
+  [50/88] hard_and_soft_tag_run5 (719.1s)  elapsed 81.5 min, eta 61.9 min
+  [51/88] hard_and_soft_tag_run6 (712.0s)  elapsed 82.2 min, eta 59.7 min
+  [52/88] hard_and_soft_tag_run7 (707.0s)  elapsed 82.9 min, eta 57.4 min
+  [53/88] hard_and_soft_tag_run8 (617.0s)  elapsed 89.3 min, eta 59.0 min
+  [54/88] hard_and_soft_tag_run9 (624.1s)  elapsed 89.5 min, eta 56.3 min
+  [55/88] hard_only_tag_run0 (633.2s)  elapsed 89.7 min, eta 53.8 min
+  [56/88] hard_only_tag_run1 (642.4s)  elapsed 89.9 min, eta 51.4 min
+  [57/88] hard_only_tag_run2 (639.0s)  elapsed 91.7 min, eta 49.9 min
+  [58/88] hard_only_tag_run3 (648.9s)  elapsed 92.3 min, eta 47.8 min
+  [59/88] static_generic_tag (48.9s)  elapsed 92.5 min, eta 45.5 min
+  [60/88] hard_only_tag_run4 (635.5s)  elapsed 92.8 min, eta 43.3 min
+  [61/88] static_reference_tag (48.5s)  elapsed 93.1 min, eta 41.2 min
+  [62/88] hard_only_tag_run5 (639.8s)  elapsed 93.5 min, eta 39.2 min
+  [63/88] hard_only_tag_run7 (632.7s)  elapsed 100.0 min, eta 39.7 min
+  [64/88] hard_only_tag_run6 (648.2s)  elapsed 100.1 min, eta 37.5 min
+  [65/88] hard_only_tag_run8 (636.7s)  elapsed 100.3 min, eta 35.5 min
+  [66/88] hard_only_tag_run9 (640.6s)  elapsed 100.6 min, eta 33.5 min
+  [67/88] hard_and_soft_lag_run0 (972.5s)  elapsed 108.7 min, eta 34.1 min
+  [68/88] hard_and_soft_lag_run1 (977.1s)  elapsed 109.1 min, eta 32.1 min
+  [69/88] hard_and_soft_lag_run2 (969.9s)  elapsed 109.3 min, eta 30.1 min
+  [70/88] hard_and_soft_lag_run3 (964.2s)  elapsed 109.6 min, eta 28.2 min
+  [71/88] hard_and_soft_lag_run5 (974.6s)  elapsed 116.4 min, eta 27.9 min
+  [72/88] hard_and_soft_lag_run4 (984.8s)  elapsed 116.4 min, eta 25.9 min
+  [73/88] hard_and_soft_lag_run6 (979.4s)  elapsed 116.6 min, eta 24.0 min
+  [74/88] hard_and_soft_lag_run7 (991.0s)  elapsed 117.1 min, eta 22.2 min
+  [75/88] hard_and_soft_lag_run8 (858.6s)  elapsed 123.0 min, eta 21.3 min
+  [76/88] hard_and_soft_lag_run9 (861.9s)  elapsed 123.5 min, eta 19.5 min
+  [77/88] hard_only_lag_run0 (908.3s)  elapsed 124.4 min, eta 17.8 min
+  [78/88] hard_only_lag_run1 (904.8s)  elapsed 124.7 min, eta 16.0 min
+  [79/88] hard_only_lag_run2 (917.0s)  elapsed 131.6 min, eta 15.0 min
+  [80/88] hard_only_lag_run3 (918.8s)  elapsed 131.7 min, eta 13.2 min
+  [81/88] hard_only_lag_run4 (927.4s)  elapsed 132.1 min, eta 11.4 min
+  [82/88] hard_only_lag_run5 (914.7s)  elapsed 132.4 min, eta 9.7 min
+  [83/88] static_generic_lag (63.9s)  elapsed 132.7 min, eta 8.0 min
+  [84/88] static_reference_lag (63.9s)  elapsed 132.8 min, eta 6.3 min
+  [85/88] hard_only_lag_run6 (858.9s)  elapsed 137.3 min, eta 4.8 min
+  [86/88] hard_only_lag_run7 (851.7s)  elapsed 137.7 min, eta 3.2 min
+  [87/88] hard_only_lag_run8 (835.8s)  elapsed 138.4 min, eta 1.6 min
+  [88/88] hard_only_lag_run9 (834.5s)  elapsed 138.6 min, eta 0.0 min
+2026-11-06 18:27:58 finished in 138.6 min
+{
+ "per_opponent": {
+  "station": {
+   "hard_and_soft": {
+    "curve": [
+     [
+      0.6665,
+      0.42647500000000005,
+      0.9310999999999995
+     ],
+     [
+      0.7606,
+      0.5271600000000001,
+      0.9872199999999999
+     ],
+     [
+      0.8471,
+      0.6373825,
+      1.0477649999999996
+     ],
+     [
+      0.8544,
+      0.6454925,
+      1.0655274999999997
+     ],
+     [
+      0.8646,
+      0.6611500000000001,
+      1.0788299999999997
+     ],
+     [
+      0.8748,
+      0.6705825,
+      1.0901
+     ],
+     [
+      0.8596,
+      0.658195,
+      1.0725125
+     ],
+     [
+      0.8542,
+      0.653655,
+      1.0554
+     ],
+     [
+      0.8507,
+      0.6659400000000001,
+      1.0538025
+     ],
+     [
+      0.8661,
+      0.6705875,
+      1.061
+     ],
+     [
+      0.8699,
+      0.6752625000000001,
+      1.0735199999999998
+     ]
+    ],
+    "gain_last_minus_first": [
+     0.20340000000000003,
+     0.06947000000000006,
+     0.3335174999999999
+    ],
+    "model_distance_mean": [
+     0.18949988910891094,
+     0.09930889171008016,
+     0.07001302180377181,
+     0.05828790081490561,
+     0.05048448072025903,
+     0.04671942841329887,
+     0.04188847021466787,
+     0.03969790120685895,
+     0.03867726525200325,
+     0.036977820677034014,
+     0.035147274781504104
+    ]
+   },
+   "hard_only": {
+    "curve": [
+     [
+      0.6665,
+      0.42647500000000005,
+      0.9310999999999995
+     ],
+     [
+      0.7472,
+      0.540895,
+      0.9572
+     ],
+     [
+      0.7296,
+      0.5467325000000001,
+      0.90921
+     ],
+     [
+      0.7057,
+      0.5379900000000001,
+      0.8716549999999997
+     ],
+     [
+      0.6928,
+      0.532095,
+      0.8632049999999999
+     ],
+     [
+      0.7007,
+      0.5431375000000002,
+      0.8628049999999999
+     ],
+     [
+      0.6939,
+      0.5494925,
+      0.8503049999999999
+     ],
+     [
+      0.6737,
+      0.5268725000000001,
+      0.8285049999999999
+     ],
+     [
+      0.6641,
+      0.513995,
+      0.8230199999999999
+     ],
+     [
+      0.6949,
+      0.53769,
+      0.8451224999999999
+     ],
+     [
+      0.6691,
+      0.5201975,
+      0.8185074999999999
+     ]
+    ],
+    "gain_last_minus_first": [
+     0.0026000000000000467,
+     -0.19060249999999998,
+     0.18492249999999982
+    ],
+    "model_distance_mean": [
+     0.18949988910891094,
+     0.10788533778803977,
+     0.07290911619413075,
+     0.06342628936604153,
+     0.06297650274984208,
+     0.06180458870610535,
+     0.06186848535193799,
+     0.06302869724029003,
+     0.06404172151297144,
+     0.06589741290590753,
+     0.06756332292298159
+    ]
+   },
+   "final_differences_vs_hard_and_soft": {
+    "hard_only": [
+     -0.20079999999999998,
+     -0.32910249999999996,
+     -0.078795
+    ]
+   }
+  },
+  "nit": {
+   "hard_and_soft": {
+    "curve": [
+     [
+      1.251,
+      1.0314625000000002,
+      1.486
+     ],
+     [
+      1.2868,
+      1.0684975,
+      1.4990075
+     ],
+     [
+      1.2797,
+      1.0567725000000001,
+      1.5024324999999998
+     ],
+     [
+      1.277,
+      1.0647825,
+      1.501705
+     ],
+     [
+      1.2773,
+      1.0635700000000001,
+      1.48531
+     ],
+     [
+      1.2786,
+      1.0626775,
+      1.4982424999999997
+     ],
+     [
+      1.2633,
+      1.0510725,
+      1.4840224999999998
+     ],
+     [
+      1.2664,
+      1.0513975,
+      1.46891
+     ],
+     [
+      1.283,
+      1.0575800000000002,
+      1.49402
+     ],
+     [
+      1.2883,
+      1.0793875,
+      1.4971299999999998
+     ],
+     [
+      1.2848,
+      1.0743725000000002,
+      1.5027175
+     ]
+    ],
+    "gain_last_minus_first": [
+     0.03380000000000005,
+     -0.06841749999999999,
+     0.13340749999999993
+    ],
+    "model_distance_mean": [
+     0.24163158175607363,
+     0.1448274562459507,
+     0.11132058936859068,
+     0.09443550242099683,
+     0.0836553152483274,
+     0.07509273098302864,
+     0.0696896738557508,
+     0.06487646698272828,
+     0.06136952068895267,
+     0.05817146359577158,
+     0.05584856338447454
+    ]
+   },
+   "hard_only": {
+    "curve": [
+     
+l2 done in 138.7 min -> /Users/hanysa/Desktop/poker/results/secondary/l2
