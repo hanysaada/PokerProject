@@ -1,1 +1,14 @@
 2026-11-06 13:14:19 12 jobs, 0 already done, running 12 on 8 workers -> /Users/hanysa/Desktop/poker/results/secondary/e7
+  [1/12] vs_p_default_player_p_default_player_run1 (904.9s)  elapsed 15.1 min, eta 166.0 min
+  [2/12] vs_p_default_player_p_default_player_run2 (908.0s)  elapsed 15.1 min, eta 75.7 min
+  [3/12] vs_p_default_player_p_default_player_run4 (908.5s)  elapsed 15.1 min, eta 45.4 min
+  [4/12] vs_p_default_player_p_default_player_run6 (914.2s)  elapsed 15.2 min, eta 30.5 min
+  [5/12] vs_p_default_player_p_default_player_run5 (914.3s)  elapsed 15.2 min, eta 21.3 min
+  [6/12] vs_p_default_player_p_default_player_run3 (914.7s)  elapsed 15.3 min, eta 15.3 min
+  [7/12] vs_p_default_player_p_default_player_run7 (914.8s)  elapsed 15.3 min, eta 10.9 min
+  [8/12] vs_p_default_player_p_default_player_run0 (921.4s)  elapsed 15.4 min, eta 7.7 min
+  [9/12] static_generic_p_default_player (52.9s)  elapsed 16.0 min, eta 5.3 min
+  [10/12] static_reference_p_default_player (52.3s)  elapsed 16.1 min, eta 3.2 min
+  [11/12] vs_p_default_player_p_default_player_run8 (652.5s)  elapsed 26.0 min, eta 2.4 min
+  [12/12] vs_p_default_player_p_default_player_run9 (654.8s)  elapsed 26.1 min, eta 0.0 min
+2026-11-06 13:40:22 finished in 26.1 min

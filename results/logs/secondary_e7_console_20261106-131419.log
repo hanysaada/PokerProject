@@ -1,1 +1,113 @@
 2026-11-06 13:14:19 12 jobs, 0 already done, running 12 on 8 workers -> /Users/hanysa/Desktop/poker/results/secondary/e7
+  [1/12] vs_p_default_player_p_default_player_run1 (904.9s)  elapsed 15.1 min, eta 166.0 min
+  [2/12] vs_p_default_player_p_default_player_run2 (908.0s)  elapsed 15.1 min, eta 75.7 min
+  [3/12] vs_p_default_player_p_default_player_run4 (908.5s)  elapsed 15.1 min, eta 45.4 min
+  [4/12] vs_p_default_player_p_default_player_run6 (914.2s)  elapsed 15.2 min, eta 30.5 min
+  [5/12] vs_p_default_player_p_default_player_run5 (914.3s)  elapsed 15.2 min, eta 21.3 min
+  [6/12] vs_p_default_player_p_default_player_run3 (914.7s)  elapsed 15.3 min, eta 15.3 min
+  [7/12] vs_p_default_player_p_default_player_run7 (914.8s)  elapsed 15.3 min, eta 10.9 min
+  [8/12] vs_p_default_player_p_default_player_run0 (921.4s)  elapsed 15.4 min, eta 7.7 min
+  [9/12] static_generic_p_default_player (52.9s)  elapsed 16.0 min, eta 5.3 min
+  [10/12] static_reference_p_default_player (52.3s)  elapsed 16.1 min, eta 3.2 min
+  [11/12] vs_p_default_player_p_default_player_run8 (652.5s)  elapsed 26.0 min, eta 2.4 min
+  [12/12] vs_p_default_player_p_default_player_run9 (654.8s)  elapsed 26.1 min, eta 0.0 min
+2026-11-06 13:40:22 finished in 26.1 min
+{
+ "per_opponent": {
+  "p_default_player": {
+   "vs_p_default_player": {
+    "curve": [
+     [
+      1.176,
+      0.8939875,
+      1.4395125
+     ],
+     [
+      1.1316,
+      0.8811825,
+      1.394605
+     ],
+     [
+      1.1369,
+      0.8804525000000001,
+      1.4007075
+     ],
+     [
+      1.135,
+      0.8653825000000003,
+      1.4072099999999998
+     ],
+     [
+      1.1261,
+      0.8452775000000001,
+      1.3965325
+     ],
+     [
+      1.1237,
+      0.8550300000000001,
+      1.3996075
+     ],
+     [
+      1.1332,
+      0.8683375000000001,
+      1.40651
+     ],
+     [
+      1.1288,
+      0.86706,
+      1.3906624999999997
+     ],
+     [
+      1.1488,
+      0.8670625000000001,
+      1.407025
+     ],
+     [
+      1.1616,
+      0.8904850000000002,
+      1.4318175
+     ],
+     [
+      1.1445,
+      0.8758350000000001,
+      1.4163324999999998
+     ]
+    ],
+    "gain_last_minus_first": [
+     -0.03149999999999986,
+     -0.14420249999999987,
+     0.07071249999999991
+    ],
+    "model_distance_mean": [
+     8.881784197001251e-18,
+     0.04297769274394161,
+     0.045448787058725106,
+     0.04516180183911711,
+     0.04531025337157222,
+     0.045970812043351864,
+     0.044706305165268315,
+     0.04447371695409007,
+     0.044671546248862506,
+     0.04359557027681194,
+     0.04280381923862471
+    ]
+   }
+  }
+ },
+ "runs": 10,
+ "points": [
+  0,
+  100,
+  200,
+  300,
+  400,
+  500,
+  600,
+  700,
+  800,
+  900,
+  1000
+ ],
+ "expectation": "flat curve at the generic level; small model error"
+}
+e7 done in 26.1 min -> /Users/hanysa/Desktop/poker/results/secondary/e7
