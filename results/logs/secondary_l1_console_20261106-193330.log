@@ -1,1 +1,461 @@
 2026-11-06 19:33:32 196 jobs, 0 already done, running 196 on 8 workers -> /Users/hanysa/Desktop/poker/results/secondary/l1
+  [1/196] static_generic_B3_station (199.0s)  elapsed 3.3 min, eta 648.1 min
+  [2/196] static_generic_B2_station (199.1s)  elapsed 3.3 min, eta 322.6 min
+  [3/196] static_reference_station (199.2s)  elapsed 3.3 min, eta 214.0 min
+  [4/196] sched_B2_station_run3 (521.7s)  elapsed 8.7 min, eta 417.7 min
+  [5/196] sched_B2_station_run0 (531.5s)  elapsed 8.9 min, eta 338.7 min
+  [6/196] sched_B2_station_run1 (531.5s)  elapsed 8.9 min, eta 280.7 min
+  [7/196] sched_B2_station_run2 (535.4s)  elapsed 8.9 min, eta 241.1 min
+  [8/196] sched_B2_station_run4 (537.7s)  elapsed 9.0 min, eta 210.8 min
+  [9/196] sched_B3_station_run0 (398.1s)  elapsed 10.0 min, eta 206.9 min
+  [10/196] sched_B3_station_run1 (401.4s)  elapsed 10.0 min, eta 186.3 min
+  [11/196] sched_B3_station_run2 (402.2s)  elapsed 10.0 min, eta 168.7 min
+  [12/196] static_generic_B4_station (193.7s)  elapsed 12.1 min, eta 185.4 min
+  [13/196] static_generic_B5_station (66.3s)  elapsed 13.2 min, eta 185.8 min
+  [14/196] sched_B3_station_run3 (522.4s)  elapsed 17.4 min, eta 226.3 min
+  [15/196] sched_B3_station_run4 (528.2s)  elapsed 17.7 min, eta 213.2 min
+  [16/196] sched_B4_station_run1 (526.6s)  elapsed 17.7 min, eta 199.6 min
+  [17/196] sched_B4_station_run0 (530.5s)  elapsed 17.8 min, eta 187.1 min
+  [18/196] sched_B4_station_run3 (520.8s)  elapsed 18.7 min, eta 184.9 min
+  [19/196] sched_B4_station_run2 (532.1s)  elapsed 18.8 min, eta 175.4 min
+  [20/196] sched_B4_station_run4 (531.6s)  elapsed 18.9 min, eta 166.2 min
+  [21/196] sched_B5_station_run0 (404.5s)  elapsed 19.9 min, eta 166.2 min
+  [22/196] static_generic_B6_station (194.3s)  elapsed 21.9 min, eta 173.5 min
+  [23/196] sched_B5_station_run1 (391.8s)  elapsed 23.9 min, eta 180.1 min
+  [24/196] sched_B5_station_run3 (386.7s)  elapsed 24.2 min, eta 173.4 min
+  [25/196] sched_B5_station_run2 (391.6s)  elapsed 24.2 min, eta 165.5 min
+  [26/196] sched_B5_station_run4 (392.6s)  elapsed 24.3 min, eta 159.0 min
+  [27/196] static_generic_B7_station (195.1s)  elapsed 27.4 min, eta 171.8 min
+  [28/196] sched_B6_station_run1 (523.3s)  elapsed 27.6 min, eta 165.7 min
+  [29/196] sched_B6_station_run0 (534.8s)  elapsed 27.7 min, eta 159.8 min
+  [30/196] sched_B6_station_run3 (390.8s)  elapsed 28.4 min, eta 157.4 min
+  [31/196] sched_B6_station_run2 (534.3s)  elapsed 28.8 min, eta 153.5 min
+  [32/196] static_generic_B8_station (197.0s)  elapsed 31.7 min, eta 162.6 min
+  [33/196] sched_B6_station_run4 (533.4s)  elapsed 32.8 min, eta 162.1 min
+  [34/196] sched_B7_station_run0 (529.6s)  elapsed 33.0 min, eta 157.3 min
+  [35/196] sched_B7_station_run1 (524.4s)  elapsed 33.1 min, eta 152.1 min
+  [36/196] sched_B7_station_run2 (403.0s)  elapsed 34.2 min, eta 151.8 min
+  [37/196] sched_B7_station_run3 (526.5s)  elapsed 36.4 min, eta 156.4 min
+  [38/196] sched_B7_station_run4 (529.7s)  elapsed 36.6 min, eta 152.0 min
+  [39/196] static_generic_B10_station (195.6s)  elapsed 37.4 min, eta 150.6 min
+  [40/196] sched_B8_station_run0 (528.7s)  elapsed 37.7 min, eta 146.9 min
+  [41/196] sched_B8_station_run1 (395.9s)  elapsed 38.3 min, eta 144.9 min
+  [42/196] sched_B8_station_run2 (528.8s)  elapsed 41.6 min, eta 152.7 min
+  [43/196] sched_B8_station_run3 (520.7s)  elapsed 41.7 min, eta 148.4 min
+  [44/196] sched_B8_station_run4 (522.6s)  elapsed 41.8 min, eta 144.3 min
+  [45/196] sched_B10_station_run2 (397.1s)  elapsed 44.0 min, eta 147.8 min
+  [46/196] static_reference_nit (145.2s)  elapsed 44.1 min, eta 143.7 min
+  [47/196] static_generic_B2_nit (146.3s)  elapsed 44.1 min, eta 139.9 min
+  [48/196] sched_B10_station_run0 (527.3s)  elapsed 45.2 min, eta 139.3 min
+  [49/196] sched_B10_station_run1 (527.2s)  elapsed 45.4 min, eta 136.1 min
+  [50/196] sched_B10_station_run3 (522.6s)  elapsed 46.4 min, eta 135.4 min
+  [51/196] sched_B10_station_run4 (526.4s)  elapsed 47.1 min, eta 133.9 min
+  [52/196] static_generic_B3_nit (149.4s)  elapsed 47.8 min, eta 132.5 min
+  [53/196] sched_B2_nit_run0 (387.7s)  elapsed 48.2 min, eta 130.1 min
+  [54/196] sched_B2_nit_run2 (292.3s)  elapsed 48.9 min, eta 128.7 min
+  [55/196] sched_B2_nit_run3 (287.9s)  elapsed 48.9 min, eta 125.5 min
+  [56/196] static_generic_B4_nit (51.0s)  elapsed 49.8 min, eta 124.5 min
+  [57/196] sched_B2_nit_run1 (390.7s)  elapsed 50.5 min, eta 123.3 min
+  [58/196] sched_B2_nit_run4 (390.2s)  elapsed 51.7 min, eta 123.0 min
+  [59/196] sched_B3_nit_run2 (289.9s)  elapsed 52.7 min, eta 122.3 min
+  [60/196] sched_B3_nit_run0 (384.4s)  elapsed 52.8 min, eta 119.6 min
+  [61/196] sched_B3_nit_run3 (289.3s)  elapsed 53.1 min, eta 117.4 min
+  [62/196] sched_B3_nit_run1 (392.3s)  elapsed 53.6 min, eta 115.9 min
+  [63/196] sched_B3_nit_run4 (290.1s)  elapsed 53.8 min, eta 113.5 min
+  [64/196] static_generic_B5_nit (50.7s)  elapsed 53.9 min, eta 111.2 min
+  [65/196] sched_B4_nit_run1 (238.9s)  elapsed 54.5 min, eta 109.9 min
+  [66/196] sched_B4_nit_run0 (285.5s)  elapsed 54.5 min, eta 107.4 min
+  [67/196] sched_B4_nit_run2 (291.7s)  elapsed 56.5 min, eta 108.9 min
+  [68/196] static_generic_B6_nit (50.5s)  elapsed 57.4 min, eta 108.0 min
+  [69/196] sched_B4_nit_run3 (286.4s)  elapsed 57.5 min, eta 105.7 min
+  [70/196] sched_B4_nit_run4 (294.0s)  elapsed 57.7 min, eta 103.8 min
+  [71/196] sched_B5_nit_run0 (284.6s)  elapsed 58.4 min, eta 102.8 min
+  [72/196] sched_B5_nit_run1 (293.5s)  elapsed 58.7 min, eta 101.0 min
+  [73/196] sched_B5_nit_run2 (287.3s)  elapsed 58.7 min, eta 98.9 min
+  [74/196] sched_B5_nit_run3 (290.6s)  elapsed 59.4 min, eta 97.9 min
+  [75/196] sched_B5_nit_run4 (292.3s)  elapsed 59.4 min, eta 95.9 min
+  [76/196] static_generic_B7_nit (50.6s)  elapsed 59.5 min, eta 94.0 min
+  [77/196] sched_B6_nit_run0 (283.6s)  elapsed 62.1 min, eta 96.0 min
+  [78/196] sched_B6_nit_run1 (289.7s)  elapsed 62.3 min, eta 94.2 min
+  [79/196] sched_B6_nit_run2 (286.9s)  elapsed 62.5 min, eta 92.5 min
+  [80/196] static_generic_B8_nit (50.7s)  elapsed 63.3 min, eta 91.8 min
+  [81/196] sched_B7_nit_run2 (243.7s)  elapsed 63.6 min, eta 90.3 min
+  [82/196] sched_B6_nit_run3 (314.2s)  elapsed 63.6 min, eta 88.5 min
+  [83/196] sched_B7_nit_run0 (284.7s)  elapsed 64.1 min, eta 87.3 min
+  [84/196] sched_B6_nit_run4 (367.2s)  elapsed 64.8 min, eta 86.4 min
+  [85/196] sched_B7_nit_run1 (395.1s)  elapsed 66.0 min, eta 86.2 min
+  [86/196] static_generic_B10_nit (50.4s)  elapsed 66.8 min, eta 85.5 min
+  [87/196] sched_B7_nit_run3 (286.9s)  elapsed 66.9 min, eta 83.8 min
+  [88/196] sched_B7_nit_run4 (295.5s)  elapsed 67.2 min, eta 82.5 min
+  [89/196] sched_B8_nit_run0 (287.0s)  elapsed 68.1 min, eta 81.9 min
+  [90/196] sched_B8_nit_run3 (243.6s)  elapsed 68.2 min, eta 80.3 min
+  [91/196] sched_B8_nit_run1 (290.9s)  elapsed 68.4 min, eta 79.0 min
+  [92/196] sched_B8_nit_run2 (292.0s)  elapsed 68.5 min, eta 77.4 min
+  [93/196] sched_B8_nit_run4 (246.2s)  elapsed 68.9 min, eta 76.3 min
+  [94/196] static_reference_tag (140.3s)  elapsed 70.8 min, eta 76.8 min
+  [95/196] static_generic_B2_tag (146.1s)  elapsed 70.9 min, eta 75.4 min
+  [96/196] sched_B10_nit_run0 (283.3s)  elapsed 71.6 min, eta 74.5 min
+  [97/196] sched_B10_nit_run1 (293.4s)  elapsed 71.8 min, eta 73.3 min
+  [98/196] sched_B10_nit_run2 (291.9s)  elapsed 72.1 min, eta 72.1 min
+  [99/196] sched_B10_nit_run3 (291.6s)  elapsed 72.9 min, eta 71.5 min
+  [100/196] sched_B10_nit_run4 (287.9s)  elapsed 73.0 min, eta 70.1 min
+  [101/196] static_generic_B3_tag (146.1s)  elapsed 74.5 min, eta 70.1 min
+  [102/196] sched_B2_tag_run0 (378.7s)  elapsed 75.2 min, eta 69.3 min
+  [103/196] sched_B2_tag_run1 (289.4s)  elapsed 75.6 min, eta 68.3 min
+  [104/196] sched_B2_tag_run2 (280.9s)  elapsed 75.6 min, eta 66.9 min
+  [105/196] static_generic_B4_tag (49.6s)  elapsed 76.4 min, eta 66.2 min
+  [106/196] sched_B2_tag_run3 (376.8s)  elapsed 77.8 min, eta 66.1 min
+  [107/196] sched_B2_tag_run4 (375.2s)  elapsed 78.0 min, eta 64.9 min
+  [108/196] sched_B3_tag_run2 (281.8s)  elapsed 79.2 min, eta 64.5 min
+  [109/196] sched_B3_tag_run0 (376.5s)  elapsed 79.2 min, eta 63.2 min
+  [110/196] sched_B3_tag_run1 (377.8s)  elapsed 79.3 min, eta 62.0 min
+  [111/196] sched_B3_tag_run3 (280.4s)  elapsed 79.9 min, eta 61.2 min
+  [112/196] static_generic_B5_tag (49.8s)  elapsed 80.1 min, eta 60.1 min
+  [113/196] sched_B3_tag_run4 (280.1s)  elapsed 80.3 min, eta 59.0 min
+  [114/196] sched_B4_tag_run0 (277.1s)  elapsed 81.0 min, eta 58.3 min
+  [115/196] sched_B4_tag_run1 (280.0s)  elapsed 82.5 min, eta 58.1 min
+  [116/196] sched_B4_tag_run2 (279.2s)  elapsed 82.7 min, eta 57.0 min
+  [117/196] static_generic_B6_tag (49.4s)  elapsed 83.5 min, eta 56.4 min
+  [118/196] sched_B5_tag_run0 (231.9s)  elapsed 83.7 min, eta 55.3 min
+  [119/196] sched_B4_tag_run3 (281.7s)  elapsed 83.9 min, eta 54.3 min
+  [120/196] sched_B4_tag_run4 (280.9s)  elapsed 83.9 min, eta 53.1 min
+  [121/196] sched_B5_tag_run1 (234.5s)  elapsed 84.0 min, eta 52.1 min
+  [122/196] sched_B5_tag_run2 (278.5s)  elapsed 84.9 min, eta 51.5 min
+  [123/196] sched_B5_tag_run3 (280.6s)  elapsed 85.7 min, eta 50.9 min
+  [124/196] static_generic_B7_tag (49.4s)  elapsed 85.7 min, eta 49.8 min
+  [125/196] sched_B5_tag_run4 (278.7s)  elapsed 87.2 min, eta 49.5 min
+  [126/196] sched_B6_tag_run2 (234.4s)  elapsed 87.8 min, eta 48.8 min
+  [127/196] sched_B6_tag_run0 (276.0s)  elapsed 88.1 min, eta 47.9 min
+  [128/196] sched_B6_tag_run1 (281.8s)  elapsed 88.4 min, eta 47.0 min
+  [129/196] sched_B6_tag_run3 (281.5s)  elapsed 88.6 min, eta 46.0 min
+  [130/196] sched_B6_tag_run4 (278.1s)  elapsed 88.6 min, eta 45.0 min
+  [131/196] static_generic_B8_tag (49.4s)  elapsed 89.3 min, eta 44.3 min
+  [132/196] sched_B7_tag_run0 (233.2s)  elapsed 89.6 min, eta 43.4 min
+  [133/196] sched_B7_tag_run1 (278.5s)  elapsed 90.4 min, eta 42.8 min
+  [134/196] sched_B7_tag_run3 (233.4s)  elapsed 91.7 min, eta 42.4 min
+  [135/196] sched_B7_tag_run2 (280.4s)  elapsed 91.8 min, eta 41.5 min
+  [136/196] static_generic_B10_tag (49.3s)  elapsed 92.5 min, eta 40.8 min
+  [137/196] sched_B8_tag_run1 (248.0s)  elapsed 92.8 min, eta 40.0 min
+  [138/196] sched_B7_tag_run4 (282.9s)  elapsed 92.8 min, eta 39.0 min
+  [139/196] sched_B8_tag_run0 (276.1s)  elapsed 93.2 min, eta 38.2 min
+  [140/196] sched_B8_tag_run3 (237.2s)  elapsed 93.6 min, eta 37.4 min
+  [141/196] sched_B8_tag_run2 (278.6s)  elapsed 93.9 min, eta 36.6 min
+  [142/196] sched_B8_tag_run4 (282.2s)  elapsed 95.1 min, eta 36.2 min
+  [143/196] sched_B10_tag_run0 (279.2s)  elapsed 96.5 min, eta 35.8 min
+  [144/196] static_reference_lag (191.2s)  elapsed 96.8 min, eta 34.9 min
+  [145/196] static_generic_B2_lag (191.9s)  elapsed 97.1 min, eta 34.2 min
+  [146/196] sched_B10_tag_run1 (280.2s)  elapsed 97.2 min, eta 33.3 min
+  [147/196] sched_B10_tag_run2 (281.1s)  elapsed 97.5 min, eta 32.5 min
+  [148/196] sched_B10_tag_run3 (282.0s)  elapsed 97.5 min, eta 31.6 min
+  [149/196] sched_B10_tag_run4 (284.5s)  elapsed 97.9 min, eta 30.9 min
+  [150/196] static_generic_B3_lag (189.6s)  elapsed 100.6 min, eta 30.9 min
+  [151/196] sched_B2_lag_run2 (397.0s)  elapsed 103.4 min, eta 30.8 min
+  [152/196] sched_B2_lag_run0 (516.8s)  elapsed 103.7 min, eta 30.0 min
+  [153/196] sched_B2_lag_run3 (397.6s)  elapsed 103.7 min, eta 29.2 min
+  [154/196] sched_B2_lag_run1 (518.9s)  elapsed 105.1 min, eta 28.7 min
+  [155/196] sched_B2_lag_run4 (524.1s)  elapsed 105.9 min, eta 28.0 min
+  [156/196] sched_B3_lag_run0 (518.0s)  elapsed 106.2 min, eta 27.2 min
+  [157/196] static_generic_B4_lag (171.8s)  elapsed 106.6 min, eta 26.5 min
+  [158/196] sched_B3_lag_run1 (523.8s)  elapsed 106.7 min, eta 25.7 min
+  [159/196] sched_B3_lag_run2 (390.3s)  elapsed 107.1 min, eta 24.9 min
+  [160/196] static_generic_B5_lag (68.6s)  elapsed 108.3 min, eta 24.4 min
+  [161/196] sched_B3_lag_run3 (390.2s)  elapsed 109.9 min, eta 23.9 min
+  [162/196] sched_B3_lag_run4 (410.2s)  elapsed 110.5 min, eta 23.2 min
+  [163/196] sched_B4_lag_run0 (415.0s)  elapsed 112.0 min, eta 22.7 min
+  [164/196] sched_B4_lag_run3 (347.2s)  elapsed 112.4 min, eta 21.9 min
+  [165/196] sched_B4_lag_run2 (386.8s)  elapsed 112.6 min, eta 21.2 min
+  [166/196] static_generic_B6_lag (68.5s)  elapsed 113.7 min, eta 20.6 min
+  [167/196] sched_B4_lag_run1 (523.9s)  elapsed 114.7 min, eta 19.9 min
+  [168/196] sched_B5_lag_run0 (390.8s)  elapsed 114.8 min, eta 19.1 min
+  [169/196] sched_B4_lag_run4 (526.0s)  elapsed 115.4 min, eta 18.4 min
+  [170/196] sched_B5_lag_run1 (393.8s)  elapsed 116.4 min, eta 17.8 min
+  [171/196] sched_B5_lag_run2 (385.0s)  elapsed 116.9 min, eta 17.1 min
+  [172/196] sched_B5_lag_run3 (385.6s)  elapsed 118.5 min, eta 16.5 min
+  [173/196] sched_B5_lag_run4 (395.6s)  elapsed 119.0 min, eta 15.8 min
+  [174/196] static_generic_B7_lag (192.6s)  elapsed 120.2 min, eta 15.2 min
+  [175/196] sched_B6_lag_run0 (389.8s)  elapsed 120.2 min, eta 14.4 min
+  [176/196] sched_B6_lag_run1 (382.8s)  elapsed 121.0 min, eta 13.8 min
+  [177/196] sched_B6_lag_run2 (519.7s)  elapsed 123.4 min, eta 13.3 min
+  [178/196] sched_B6_lag_run3 (521.5s)  elapsed 124.1 min, eta 12.6 min
+  [179/196] static_generic_B8_lag (68.3s)  elapsed 124.6 min, eta 11.8 min
+  [180/196] sched_B6_lag_run4 (521.9s)  elapsed 125.1 min, eta 11.1 min
+  [181/196] sched_B7_lag_run2 (315.4s)  elapsed 125.4 min, eta 10.4 min
+  [182/196] sched_B7_lag_run3 (395.0s)  elapsed 126.8 min, eta 9.8 min
+  [183/196] sched_B7_lag_run0 (521.4s)  elapsed 127.2 min, eta 9.0 min
+  [184/196] sched_B7_lag_run1 (525.3s)  elapsed 127.7 min, eta 8.3 min
+  [185/196] sched_B7_lag_run4 (425.1s)  elapsed 128.1 min, eta 7.6 min
+  [186/196] static_generic_B10_lag (67.4s)  elapsed 128.3 min, eta 6.9 min
+  [187/196] sched_B8_lag_run0 (394.2s)  elapsed 130.7 min, eta 6.3 min
+  [188/196] sched_B8_lag_run1 (400.4s)  elapsed 131.3 min, eta 5.6 min
+  [189/196] sched_B8_lag_run3 (392.7s)  elapsed 132.0 min, eta 4.9 min
+  [190/196] sched_B8_lag_run2 (453.1s)  elapsed 132.7 min, eta 4.2 min
+  [191/196] sched_B8_lag_run4 (389.9s)  elapsed 133.3 min, eta 3.5 min
+  [192/196] sched_B10_lag_run2 (366.9s)  elapsed 134.4 min, eta 2.8 min
+  [193/196] sched_B10_lag_run1 (393.6s)  elapsed 134.7 min, eta 2.1 min
+  [194/196] sched_B10_lag_run0 (463.5s)  elapsed 135.4 min, eta 1.4 min
+  [195/196] sched_B10_lag_run3 (350.5s)  elapsed 136.5 min, eta 0.7 min
+  [196/196] sched_B10_lag_run4 (446.2s)  elapsed 138.7 min, eta 0.0 min
+2026-11-06 21:52:14 finished in 138.7 min
+{
+ "per_opponent": {
+  "station": {
+   "adaptive_final": {
+    "2": [
+     0.7293,
+     0.49858250000000004,
+     0.9478524999999997
+    ],
+    "3": [
+     0.8225,
+     0.6158125000000002,
+     1.0329299999999997
+    ],
+    "4": [
+     0.8627,
+     0.65348,
+     1.074205
+    ],
+    "5": [
+     0.8655,
+     0.6631500000000001,
+     1.0800125
+    ],
+    "6": [
+     0.8883,
+     0.684285,
+     1.1018099999999997
+    ],
+    "7": [
+     0.8427,
+     0.63248,
+     1.0560674999999997
+    ],
+    "8": [
+     0.8685,
+     0.6600575000000001,
+     1.0874024999999998
+    ],
+    "10": [
+     0.8391,
+     0.6229625000000001,
+     1.061
+    ]
+   },
+   "generic": {
+    "2": [
+     0.5965,
+     0.3285,
+     0.8480374999999998
+    ],
+    "3": [
+     0.6045,
+     0.3544875,
+     0.8785499999999997
+    ],
+    "4": [
+     0.6285,
+     0.36995000000000006,
+     0.8955374999999998
+    ],
+    "5": [
+     0.6665,
+     0.4254875,
+     0.9420124999999999
+    ],
+    "6": [
+     0.6185,
+     0.37197500000000006,
+     0.8645125
+    ],
+    "7": [
+     0.5745,
+     0.3144625000000001,
+     0.8370249999999998
+    ],
+    "8": [
+     0.6905,
+     0.4309375000000001,
+     0.9550124999999999
+    ],
+    "10": [
+     0.6565,
+     0.39142500000000013,
+     0.9265125
+    ]
+   },
+   "reference": [
+    0.8875,
+    0.703,
+    1.077025
+   ],
+   "best_B": 6,
+   "diff_vs_B5": {
+    "2": [
+     -0.1362000000000001,
+     -0.24341500000000005,
+     -0.022399999999999975
+    ],
+    "3": [
+     -0.04300000000000004,
+     -0.13419999999999999,
+     0.04860500000000006
+    ],
+    "4": [
+     -0.0028000000000000247,
+     -0.09080499999999998,
+     0.08282999999999982
+    ],
+    "6": [
+     0.02279999999999993,
+     -0.05740000000000001,
+     0.10143499999999986
+    ],
+    "7": [
+     -0.022800000000000042,
+     -0.10962,
+     0.06320500000000011
+    ],
+    "8": [
+     0.0030000000000000027,
+     -0.07640500000000001,
+     0.0935999999999999
+    ],
+    "10": [
+     -0.02640000000000009,
+     -0.11419999999999997,
+     0.0653999999999999
+    ]
+   }
+  },
+  "nit": {
+   "adaptive_final": {
+    "2": [
+     1.2662,
+     1.0329774999999999,
+     1.493245
+    ],
+    "3": [
+     1.2718,
+     1.050765,
+     1.5166624999999996
+    ],
+    "4": [
+     1.3086,
+     1.0892975,
+     1.5227149999999998
+    ],
+    "5": [
+     1.2774,
+     1.057375,
+     1.4990325
+    ],
+    "6": [
+     1.2928,
+     1.0690725,
+     1.5194024999999995
+    ],
+    "7": [
+     1.2412,
+     1.0196675000000002,
+     1.44861
+    ],
+    "8": [
+     1.2616,
+     1.04179,
+     1.4760024999999999
+    ],
+    "10": [
+     1.2852,
+     1.05849,
+     1.5129724999999996
+    ]
+   },
+   "generic": {
+    "2": [
+     1.268,
+     1.0199375000000002,
+     1.5060499999999997
+    ],
+    "3": [
+     1.227,
+     0.9789875,
+     1.475025
+    ],
+    "4": [
+     1.229,
+     0.9919875,
+     1.4705125
+    ],
+    "5": [
+     1.251,
+     1.0174750000000001,
+     1.4885125
+    ],
+    "6": [
+     1.254,
+     1.02,
+     1.4900499999999997
+    ],
+    "7": [
+     1.264,
+     1.03045,
+     1.4800499999999996
+    ],
+    "8": [
+     1.237,
+     0.990975,
+     1.4765374999999996
+    ],
+    "10": [
+     1.21,
+     0.9714875000000001,
+     1.4505624999999995
+    ]
+   },
+   "reference": [
+    1.353,
+    1.1329625,
+    1.5585125
+   ],
+   "best_B": 4,
+   "diff_vs_B5": {
+    "2": [
+     -0.011200000000000099,
+     -0.09819999999999984,
+     0.08221499999999997
+    ],
+    "3": [
+     -0.005600000000000049,
+     -0.07760499999999988,
+     0.06899999999999995
+    ],
+    "4": [
+     0.031199999999999894,
+     -0.03780500000000005,
+     0.10080999999999994
+    ],
+    "6": [
+     0.015399999999999858,
+     -0.04720500000000012,
+     0.07879999999999998
+    ],
+    "7": [
+     -0.03620000000000001,
+     -0.10440500000000004,
+     0.030404999999999956
+    ],
+    "8": [
+     -0.015800000000000036,
+     -0.08200500000000006,
+     0.04801999999999993
+    ],
+    "10": [
+     0.007799999999999807,
+     -0.059814999999999834,
+     0.07339999999999991
+    ]
+   }
+  },
+  "tag": {
+ 
+l1 done in 138.8 min -> /Users/hanysa/Desktop/poker/results/secondary/l1
