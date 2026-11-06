@@ -1,1 +1,23 @@
 2026-11-06 13:41:10 48 jobs, 0 already done, running 48 on 8 workers -> /Users/hanysa/Desktop/poker/results/secondary/e6
+  [1/48] equal_prior_station_run0 (523.2s)  elapsed 8.7 min, eta 410.2 min
+  [2/48] equal_prior_station_run2 (523.7s)  elapsed 8.7 min, eta 200.9 min
+  [3/48] p_default_prior_station_run3 (525.3s)  elapsed 8.8 min, eta 131.4 min
+  [4/48] equal_prior_station_run1 (525.7s)  elapsed 8.8 min, eta 96.5 min
+  [5/48] p_default_prior_station_run1 (528.4s)  elapsed 8.8 min, eta 75.8 min
+  [6/48] p_default_prior_station_run4 (531.9s)  elapsed 8.9 min, eta 62.1 min
+  [7/48] p_default_prior_station_run2 (532.1s)  elapsed 8.9 min, eta 52.0 min
+  [8/48] p_default_prior_station_run0 (537.4s)  elapsed 9.0 min, eta 44.8 min
+  [9/48] static_generic_station (66.0s)  elapsed 9.9 min, eta 42.7 min
+  [10/48] static_reference_station (71.7s)  elapsed 10.0 min, eta 37.9 min
+  [11/48] equal_prior_station_run3 (382.3s)  elapsed 15.1 min, eta 50.8 min
+  [12/48] p_default_prior_nit_run0 (382.7s)  elapsed 15.2 min, eta 45.6 min
+  [13/48] p_default_prior_nit_run2 (385.5s)  elapsed 15.3 min, eta 41.2 min
+  [14/48] equal_prior_station_run4 (395.1s)  elapsed 15.3 min, eta 37.2 min
+  [15/48] p_default_prior_nit_run1 (390.3s)  elapsed 15.4 min, eta 33.8 min
+  [16/48] p_default_prior_nit_run3 (386.9s)  elapsed 15.4 min, eta 30.8 min
+  [17/48] static_generic_nit (50.7s)  elapsed 16.2 min, eta 29.6 min
+  [18/48] static_reference_nit (50.1s)  elapsed 16.2 min, eta 27.1 min
+  [19/48] equal_prior_nit_run0 (379.9s)  elapsed 16.3 min, eta 24.9 min
+  [20/48] p_default_prior_nit_run4 (389.2s)  elapsed 16.3 min, eta 22.9 min
+  [21/48] equal_prior_nit_run2 (287.9s)  elapsed 20.0 min, eta 25.7 min
+  [22/48] equal_prior_nit_run3 (290.3s)  elapsed 20.1 min, eta 23.8 min

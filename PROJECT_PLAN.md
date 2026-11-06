@@ -591,3 +591,13 @@ Chips per hand on 1,000 test deals x 2 seats, R = 10 learning runs, 95% bootstra
 - Not fixed now: the frozen run continues unchanged (changing code mid-run would mix two versions). Proposed
   follow-up, to be decided by the user: a documented post-hoc variant that does not count cap decisions (or counts
   them only in the fold/call ratio), rerun E7 + Exp 2 as an extra, clearly labelled experiment.
+
+### E4 MC sample count (finished 13:41; 300 dev spots)
+| N | mean abs equity error | 95th pct error | s / decision | same decision, 2 seeds | same decision as N=5000 |
+|---|---|---|---|---|---|
+| 100 | 0.034 | 0.094 | 0.009 | 78% | 87% |
+| 500 | 0.015 | 0.044 | 0.011 | 90% | 93% |
+| **1000 (frozen)** | 0.009 | 0.023 | 0.014 | 91% | 93% |
+| 5000 | 0.0045 | 0.012 | 0.039 | 97% | 100% |
+Error halves as N quadruples (1/sqrt(N)). Decisions stop changing much beyond 500; the ~7% remaining disagreement
+is near-ties where both actions have almost the same EV. 1000 costs only ~30% more time than 500.
