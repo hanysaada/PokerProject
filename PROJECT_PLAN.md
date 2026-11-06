@@ -620,3 +620,16 @@ away, freezing the jobs (no data lost - all finished results saved, running jobs
 attached to the run_all.sh process (pid 45550) - prevents idle/system sleep on AC power until the run ends, then
 stops by itself. Closing the lid can still force sleep. Job "seconds" for jobs that spanned the sleep include the
 sleep time, so they are not valid timing measurements (E5 timing must be read with this in mind).
+
+### E8 style-switching opponent (finished 16:09; Nit for 100 hands, then LAG; R = 10)
+Chips/hand of the frozen copy vs the style the opponent plays at that test point (0, 50: Nit; from 100: LAG).
+Flat lines vs LAG: generic 1.13, reference 1.22 (from the static jobs).
+| hands | 0 | 50 | 100 | 120 | 150 | 200 | 300 | 500 | 1000 |
+|---|---|---|---|---|---|---|---|---|---|
+| no fading | 1.17 | 1.14 | 0.90 | 0.93 | 0.94 | 1.00 | 1.01 | 1.02 | 1.08 |
+| fading 0.98 | 1.17 | 1.13 | 0.93 | 0.98 | 1.00 | 1.03 | 1.06 | 1.07 | 1.04 |
+- Right after the switch the Nit-trained model is WORSE than not learning at all (0.90 vs generic 1.13 vs LAG): a
+  wrong model costs chips.
+- Fading recovers faster (model error at 120 hands 0.145 vs 0.184; chips ahead from 120 to 500 hands), but keeps only
+  ~50 hands of memory, so it ends noisier (model error 0.103 vs 0.081 at 1000; chips 1.04 vs 1.08, difference -0.04
+  [-0.14, +0.07], not significant). Classic adaptation-speed vs accuracy trade-off.
