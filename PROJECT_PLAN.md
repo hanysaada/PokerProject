@@ -601,3 +601,15 @@ Chips per hand on 1,000 test deals x 2 seats, R = 10 learning runs, 95% bootstra
 | 5000 | 0.0045 | 0.012 | 0.039 | 97% | 100% |
 Error halves as N quadruples (1/sqrt(N)). Decisions stop changing much beyond 500; the ~7% remaining disagreement
 is near-ties where both actions have almost the same EV. 1000 costs only ~30% more time than 500.
+
+### E6 starting model (finished 14:30; R = 5; points 0/100/300/1000)
+| Opponent | P_default prior: 0 -> 1000 hands | equal-probability prior: 0 -> 1000 | equal - P_default at 1000 |
+|---|---|---|---|
+| Station | 0.67 -> 0.87 | 0.14 -> 0.31 | -0.55 [-0.76, -0.36] |
+| Nit | 1.25 -> 1.28 | 1.05 -> 1.04 | -0.23 [-0.41, -0.03] |
+| TAG | 1.21 -> 1.22 | 0.89 -> 0.95 | -0.27 [-0.54, -0.02] |
+| LAG | 1.13 -> 1.17 | 0.23 -> 0.58 | -0.60 [-0.85, -0.35] |
+The equal-probability start is much worse everywhere and has not caught up after 1,000 hands (model error 0.09-0.16
+vs 0.04-0.08), as V3 10.1 predicted: with no "stronger hands play stronger" knowledge, a raise says nothing about the
+cards, so hand reading fails until enough data arrives; with alpha = 20 the weak prior is also slow to wash out.
+P_default's single piece of poker knowledge is worth 0.2-0.6 chips/hand.
