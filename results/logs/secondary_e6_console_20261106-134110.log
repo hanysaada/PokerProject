@@ -21,3 +21,267 @@
   [20/48] p_default_prior_nit_run4 (389.2s)  elapsed 16.3 min, eta 22.9 min
   [21/48] equal_prior_nit_run2 (287.9s)  elapsed 20.0 min, eta 25.7 min
   [22/48] equal_prior_nit_run3 (290.3s)  elapsed 20.1 min, eta 23.8 min
+  [23/48] equal_prior_nit_run1 (383.4s)  elapsed 21.5 min, eta 23.4 min
+  [24/48] equal_prior_nit_run4 (384.1s)  elapsed 21.7 min, eta 21.7 min
+  [25/48] p_default_prior_tag_run0 (374.1s)  elapsed 22.5 min, eta 20.7 min
+  [26/48] p_default_prior_tag_run1 (378.1s)  elapsed 22.5 min, eta 19.1 min
+  [27/48] p_default_prior_tag_run2 (379.1s)  elapsed 22.6 min, eta 17.6 min
+  [28/48] p_default_prior_tag_run3 (379.2s)  elapsed 22.7 min, eta 16.2 min
+  [29/48] static_generic_tag (49.4s)  elapsed 23.4 min, eta 15.4 min
+  [30/48] static_reference_tag (49.3s)  elapsed 23.5 min, eta 14.1 min
+  [31/48] p_default_prior_tag_run4 (374.2s)  elapsed 26.2 min, eta 14.4 min
+  [32/48] equal_prior_tag_run0 (372.1s)  elapsed 26.3 min, eta 13.2 min
+  [33/48] equal_prior_tag_run3 (284.3s)  elapsed 27.2 min, eta 12.4 min
+  [34/48] equal_prior_tag_run4 (286.1s)  elapsed 27.3 min, eta 11.2 min
+  [35/48] equal_prior_tag_run1 (371.3s)  elapsed 27.7 min, eta 10.3 min
+  [36/48] equal_prior_tag_run2 (371.9s)  elapsed 27.9 min, eta 9.3 min
+  [37/48] p_default_prior_lag_run0 (968.7s)  elapsed 39.6 min, eta 11.8 min
+  [38/48] p_default_prior_lag_run1 (990.6s)  elapsed 40.0 min, eta 10.5 min
+  [39/48] p_default_prior_lag_run2 (1131.3s)  elapsed 45.1 min, eta 10.4 min
+  [40/48] p_default_prior_lag_run3 (1141.2s)  elapsed 45.4 min, eta 9.1 min
+  [41/48] static_generic_lag (102.0s)  elapsed 46.8 min, eta 8.0 min
+  [42/48] p_default_prior_lag_run4 (1181.0s)  elapsed 46.9 min, eta 6.7 min
+  [43/48] equal_prior_lag_run0 (1175.2s)  elapsed 46.9 min, eta 5.5 min
+  [44/48] static_reference_lag (101.8s)  elapsed 47.1 min, eta 4.3 min
+  [45/48] equal_prior_lag_run1 (1183.9s)  elapsed 47.4 min, eta 3.2 min
+  [46/48] equal_prior_lag_run2 (1178.4s)  elapsed 47.6 min, eta 2.1 min
+  [47/48] equal_prior_lag_run3 (582.1s)  elapsed 49.3 min, eta 1.0 min
+  [48/48] equal_prior_lag_run4 (560.8s)  elapsed 49.3 min, eta 0.0 min
+2026-11-06 14:30:31 finished in 49.3 min
+{
+ "per_opponent": {
+  "station": {
+   "p_default_prior": {
+    "curve": [
+     [
+      0.6665,
+      0.42647500000000005,
+      0.9310999999999995
+     ],
+     [
+      0.7763,
+      0.539775,
+      1.00922
+     ],
+     [
+      0.8795,
+      0.6604,
+      1.0851274999999998
+     ],
+     [
+      0.8655,
+      0.6657949999999999,
+      1.0694099999999997
+     ]
+    ],
+    "gain_last_minus_first": [
+     0.19900000000000007,
+     0.05837500000000005,
+     0.3354149999999999
+    ],
+    "model_distance_mean": [
+     0.1894998891089109,
+     0.10427941596576532,
+     0.05709011836228169,
+     0.03587182053432672
+    ]
+   },
+   "equal_prior": {
+    "curve": [
+     [
+      0.1445,
+      -0.17952499999999996,
+      0.4865874999999995
+     ],
+     [
+      0.1385,
+      -0.2020075,
+      0.46610999999999997
+     ],
+     [
+      0.1471,
+      -0.1903499999999999,
+      0.4602249999999999
+     ],
+     [
+      0.3135,
+      0.012587500000000022,
+      0.6314174999999999
+     ]
+    ],
+    "gain_last_minus_first": [
+     0.169,
+     0.046195,
+     0.28021499999999994
+    ],
+    "model_distance_mean": [
+     0.39964122244224426,
+     0.20575134566234846,
+     0.13605959743345655,
+     0.0846477149981083
+    ]
+   },
+   "final_differences_vs_p_default_prior": {
+    "equal_prior": [
+     -0.552,
+     -0.7580649999999999,
+     -0.35900000000000004
+    ]
+   }
+  },
+  "nit": {
+   "p_default_prior": {
+    "curve": [
+     [
+      1.251,
+      1.0314625000000002,
+      1.486
+     ],
+     [
+      1.2826,
+      1.0649925,
+      1.4970574999999997
+     ],
+     [
+      1.2638,
+      1.0490725,
+      1.4716024999999995
+     ],
+     [
+      1.2774,
+      1.0578675000000002,
+      1.5086099999999998
+     ]
+    ],
+    "gain_last_minus_first": [
+     0.0264000000000002,
+     -0.07802000000000003,
+     0.13041000000000003
+    ],
+    "model_distance_mean": [
+     0.2416315817560737,
+     0.143740464476684,
+     0.09481646825516868,
+     0.05735536000183243
+    ]
+   },
+   "equal_prior": {
+    "curve": [
+     [
+      1.048,
+      0.7549750000000001,
+      1.343025
+     ],
+     [
+      1.048,
+      0.7315,
+      1.3595
+     ],
+     [
+      1.053,
+      0.7589750000000001,
+      1.3475499999999996
+     ],
+     [
+      1.0448,
+      0.7441650000000001,
+      1.34392
+     ]
+    ],
+    "gain_last_minus_first": [
+     -0.0032000000000000917,
+     -0.05900500000000015,
+     0.04380000000000006
+    ],
+    "model_distance_mean": [
+     0.41133158175607365,
+     0.24251867557888956,
+     0.1827141224926359,
+     0.11986384066580147
+    ]
+   },
+   "final_differences_vs_p_default_prior": {
+    "equal_prior": [
+     -0.23260000000000014,
+     -0.41461999999999993,
+     -0.027600000000000062
+    ]
+   }
+  },
+  "tag": {
+   "p_default_prior": {
+    "curve": [
+     [
+      1.205,
+      0.9354250000000002,
+      1.4825249999999999
+     ],
+     [
+      1.2558,
+      0.9842275,
+      1.527705
+     ],
+     [
+      1.318,
+      1.0443450000000003,
+      1.5831424999999997
+     ],
+     [
+      1.2242,
+      0.9170400000000001,
+      1.5102075
+     ]
+    ],
+    "gain_last_minus_first": [
+     0.019199999999999884,
+     -0.14340999999999995,
+     0.1958349999999998
+    ],
+    "model_distance_mean": [
+     0.1846670891089109,
+     0.11427813882668056,
+     0.09323350406332205,
+     0.0749142122920323
+    ]
+   },
+   "equal_prior": {
+    "curve": [
+     [
+      0.893,
+      0.4558875000000002,
+      1.3380374999999998
+     ],
+     [
+      0.9134,
+      0.4833925,
+      1.3588399999999998
+     ],
+     [
+      0.9134,
+      0.4716975,
+      1.3253249999999999
+     ],
+     [
+      0.9534,
+      0.5347825,
+      1.3591175
+     ]
+    ],
+    "gain_last_minus_first": [
+     0.06040000000000001,
+     -0.029019999999999883,
+     0.14120999999999995
+    ],
+    "model_distance_mean": [
+     0.3648004224422442,
+     0.2619554205103403,
+     0.22285723845883978,
+     0.16129423540180787
+    ]
+   },
+   "final_differences_vs_p_default_prior": {
+    "equal_prior": [
+     -0.27079999999999993,
+     -0.535825,
+ 
+e6 done in 49.4 min -> /Users/hanysa/Desktop/poker/results/secondary/e6
