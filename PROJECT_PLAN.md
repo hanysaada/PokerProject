@@ -578,3 +578,16 @@ Chips per hand on 1,000 test deals x 2 seats, R = 10 learning runs, 95% bootstra
 - E3 type identification: all four types correctly labelled at 1,000 hands in 10/10 runs; median ~20-30 hands for
   Nit/TAG, longer and more variable for Station and LAG (up to 310 / 540 hands).
 - Figures: results/final/learning_curve_<opp>.png, results/final/exp1.png; secondary/e3/e3_type_identification.png.
+
+### E7 sanity check (finished 13:40) - FOUND A SMALL BUILT-IN BIAS
+- Opponent plays exactly P_default; R = 10. Chips/hand curve is flat as expected: 1.18 -> 1.15, gain 1000 - 0 hands
+  -0.03 [-0.14, +0.07] (no change). PASS on chips.
+- Model error starts at 0 (P_learned = P_default = truth) and settles at ~0.045 without shrinking -> V3: "otherwise
+  learning has a built-in bias". Row-by-row (mean counts over 10 runs): the bias is in the "facing a re-raise"
+  situation for strong hands: bucket S raise 0.33 -> 0.26, bucket VS raise 0.55 -> 0.39 (calls overestimated).
+- Cause: decision 8 (section 11). Decisions taken AT the raise cap (raise impossible) are counted in the
+  "earlier raise" row as fold/call; strong hands reach the cap often, so the row's raise share is pushed down.
+  V3 11.1 says the earlier-raise row "is used with Raise removed" at the cap, which we also applied to counting.
+- Not fixed now: the frozen run continues unchanged (changing code mid-run would mix two versions). Proposed
+  follow-up, to be decided by the user: a documented post-hoc variant that does not count cap decisions (or counts
+  them only in the fold/call ratio), rerun E7 + Exp 2 as an extra, clearly labelled experiment.
