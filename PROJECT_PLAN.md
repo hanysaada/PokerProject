@@ -649,3 +649,18 @@ Determinism check: the hard+soft runs repeat the core runs with identical seeds 
   so the model drifts to "this opponent never folds" and the agent stops bluffing / pays off too much.
 - Soft updates are what make learning work here (V3 11.3: "Fold numbers are learned only through soft updates").
   Strong answer to the lecturer's question.
+
+### S1 alpha sensitivity on the test opponents (finished 19:33; R = 5; points 0/100/300/1000)
+Chips/hand at 100 / 300 / 1000 hands (0 hands = 0.67 / 1.25 / 1.21 / 1.13 for every alpha):
+| Opponent | alpha 1 | alpha 5 | alpha 10 | alpha 20 (frozen) |
+|---|---|---|---|---|
+| Station | 0.76 / 0.83 / 0.82 | 0.82 / 0.85 / 0.87 | 0.78 / 0.84 / 0.87 | 0.78 / 0.88 / 0.87 |
+| Nit | 1.26 / 1.25 / 1.30 | 1.28 / 1.29 / 1.31 | 1.28 / 1.23 / 1.30 | 1.28 / 1.26 / 1.28 |
+| TAG | 1.21 / 1.23 / 1.28 | 1.24 / 1.26 / 1.26 | 1.25 / 1.28 / 1.28 | 1.26 / 1.32 / 1.22 |
+| LAG | **0.96** / 1.01 / 1.07 | 1.14 / 1.07 / 1.13 | 1.09 / 1.14 / 1.13 | 1.13 / 1.16 / 1.17 |
+- At 1000 hands no alpha differs significantly from another (all paired CIs vs alpha 1 contain 0): the conclusions
+  of the core experiments do not depend on the frozen alpha.
+- alpha = 1 is the one that hurts early: vs LAG it drops to 0.96 after 100 hands (below generic 1.13) - with almost
+  no prior, a few noisy hands mislead the model. alpha 5-20 behave alike. Matches the dev-phase tuning (only alpha 1
+  was clearly lower) and is consistent with [5]'s "weak prior" range for 200-hand matches, since our matches are
+  longer (1000 hands).
