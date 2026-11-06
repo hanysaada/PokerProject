@@ -7,3 +7,176 @@
   [6/22] no_fading_switching_run6 (1303.5s)  elapsed 21.7 min, eta 58.0 min
   [7/22] no_fading_switching_run1 (1305.1s)  elapsed 21.8 min, eta 46.6 min
   [8/22] no_fading_switching_run3 (1307.5s)  elapsed 21.8 min, eta 38.1 min
+  [9/22] no_fading_switching_run8 (4047.5s)  elapsed 89.0 min, eta 128.5 min
+  [10/22] fading_0.98_switching_run0 (4043.0s)  elapsed 89.1 min, eta 106.9 min
+  [11/22] no_fading_switching_run9 (4048.7s)  elapsed 89.1 min, eta 89.1 min
+  [12/22] fading_0.98_switching_run4 (4043.3s)  elapsed 89.1 min, eta 74.3 min
+  [13/22] fading_0.98_switching_run2 (4046.2s)  elapsed 89.2 min, eta 61.7 min
+  [14/22] fading_0.98_switching_run3 (4047.0s)  elapsed 89.2 min, eta 51.0 min
+  [15/22] fading_0.98_switching_run1 (4049.0s)  elapsed 89.2 min, eta 41.6 min
+  [16/22] fading_0.98_switching_run5 (4046.9s)  elapsed 89.2 min, eta 33.5 min
+  [17/22] static_generic_switching (57.7s)  elapsed 90.1 min, eta 26.5 min
+  [18/22] static_reference_switching (58.3s)  elapsed 90.2 min, eta 20.0 min
+  [19/22] fading_0.98_switching_run6 (580.7s)  elapsed 98.7 min, eta 15.6 min
+  [20/22] fading_0.98_switching_run7 (579.1s)  elapsed 98.7 min, eta 9.9 min
+  [21/22] fading_0.98_switching_run8 (577.0s)  elapsed 98.8 min, eta 4.7 min
+  [22/22] fading_0.98_switching_run9 (578.2s)  elapsed 98.8 min, eta 0.0 min
+2026-11-06 16:09:22 finished in 98.8 min
+{
+ "per_opponent": {
+  "switching": {
+   "no_fading": {
+    "curve": [
+     [
+      1.167,
+      0.923475,
+      1.3840124999999999
+     ],
+     [
+      1.1362,
+      0.9007775000000001,
+      1.3721474999999999
+     ],
+     [
+      0.8963,
+      0.6355825,
+      1.1695549999999997
+     ],
+     [
+      0.9314,
+      0.658395,
+      1.2128149999999993
+     ],
+     [
+      0.936,
+      0.6498700000000001,
+      1.2137474999999998
+     ],
+     [
+      1.0042,
+      0.7222925000000001,
+      1.28141
+     ],
+     [
+      1.0088,
+      0.72668,
+      1.3017050000000001
+     ],
+     [
+      1.0223,
+      0.7344925000000001,
+      1.3077225
+     ],
+     [
+      1.0782,
+      0.8140925000000001,
+      1.3799399999999997
+     ]
+    ],
+    "gain_last_minus_first": [
+     -0.08879999999999999,
+     -0.36860750000000003,
+     0.17069999999999955
+    ],
+    "model_distance_mean": [
+     0.24163158175607363,
+     0.17360107865448504,
+     0.19656860684274596,
+     0.1843045115647422,
+     0.17036899865718894,
+     0.14904453613540297,
+     0.12742982947324785,
+     0.10500841362407601,
+     0.08128271515178308
+    ]
+   },
+   "fading_0.98": {
+    "curve": [
+     [
+      1.167,
+      0.923475,
+      1.3840124999999999
+     ],
+     [
+      1.1308,
+      0.8943875,
+      1.3612374999999997
+     ],
+     [
+      0.9336,
+      0.676,
+      1.211705
+     ],
+     [
+      0.9758,
+      0.7072625000000001,
+      1.2567074999999999
+     ],
+     [
+      0.998,
+      0.7183975,
+      1.2852124999999999
+     ],
+     [
+      1.0275,
+      0.7516325000000001,
+      1.3034024999999998
+     ],
+     [
+      1.0579,
+      0.77557,
+      1.3470075
+     ],
+     [
+      1.0701,
+      0.7906525000000001,
+      1.3529025
+     ],
+     [
+      1.0353,
+      0.773895,
+      1.318045
+     ]
+    ],
+    "gain_last_minus_first": [
+     -0.13169999999999993,
+     -0.40260500000000005,
+     0.1289174999999999
+    ],
+    "model_distance_mean": [
+     0.24163158175607363,
+     0.18679492733139583,
+     0.16866247981964283,
+     0.1447994721484025,
+     0.1230500346540013,
+     0.10676764580964618,
+     0.10416685273669612,
+     0.10089083694024578,
+     0.10306999251375612
+    ]
+   },
+   "final_differences_vs_no_fading": {
+    "fading_0.98": [
+     -0.04289999999999994,
+     -0.14241249999999986,
+     0.06500250000000005
+    ]
+   }
+  }
+ },
+ "runs": 10,
+ "points": [
+  0,
+  50,
+  100,
+  120,
+  150,
+  200,
+  300,
+  500,
+  1000
+ ],
+ "opponent": "switch:nit:lag:100",
+ "note": "evaluated against the style the opponent plays at each test point; flat lines are vs LAG"
+}
+e8 done in 98.8 min -> /Users/hanysa/Desktop/poker/results/secondary/e8
