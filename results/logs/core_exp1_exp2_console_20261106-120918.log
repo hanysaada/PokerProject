@@ -1,0 +1,52 @@
+2026-11-06 12:09:20 52 jobs, 11 already done, running 41 on 8 workers -> /Users/hanysa/Desktop/poker/results/final
+  [1/41] sched_nit_run0 (812.7s)  elapsed 13.6 min, eta 542.1 min
+  [2/41] sched_nit_run5 (822.1s)  elapsed 13.7 min, eta 267.3 min
+  [3/41] sched_nit_run2 (822.5s)  elapsed 13.7 min, eta 173.7 min
+  [4/41] sched_nit_run1 (823.4s)  elapsed 13.7 min, eta 127.0 min
+  [5/41] sched_nit_run3 (824.5s)  elapsed 13.8 min, eta 99.0 min
+  [6/41] sched_nit_run4 (827.9s)  elapsed 13.8 min, eta 80.5 min
+  [7/41] static_generic_nit (51.3s)  elapsed 14.7 min, eta 71.2 min
+  [8/41] static_minimax_nit (85.5s)  elapsed 15.2 min, eta 62.6 min
+  [9/41] static_reference_nit (52.9s)  elapsed 15.5 min, eta 55.3 min
+  [10/41] sched_station_run8 (1077.8s)  elapsed 18.0 min, eta 55.7 min
+  [11/41] sched_station_run9 (1089.7s)  elapsed 18.2 min, eta 49.6 min
+  [12/41] sched_nit_run6 (740.1s)  elapsed 25.9 min, eta 62.6 min
+  [13/41] sched_nit_run8 (741.5s)  elapsed 26.1 min, eta 56.2 min
+  [14/41] sched_nit_run9 (742.8s)  elapsed 26.1 min, eta 50.4 min
+  [15/41] sched_nit_run7 (749.0s)  elapsed 26.2 min, eta 45.4 min
+  [16/41] sched_tag_run0 (810.4s)  elapsed 28.7 min, eta 44.8 min
+  [17/41] sched_tag_run1 (811.8s)  elapsed 29.1 min, eta 41.0 min
+  [18/41] sched_tag_run2 (810.0s)  elapsed 31.5 min, eta 40.2 min
+  [19/41] sched_tag_run3 (811.4s)  elapsed 31.7 min, eta 36.7 min
+  [20/41] static_generic_tag (49.0s)  elapsed 32.5 min, eta 34.1 min
+  [21/41] static_minimax_tag (81.7s)  elapsed 32.8 min, eta 31.3 min
+  [22/41] static_reference_tag (48.6s)  elapsed 33.3 min, eta 28.8 min
+  [23/41] sched_tag_run4 (763.0s)  elapsed 38.6 min, eta 30.2 min
+  [24/41] sched_tag_run6 (761.0s)  elapsed 38.8 min, eta 27.5 min
+  [25/41] sched_tag_run7 (760.4s)  elapsed 38.9 min, eta 24.9 min
+  [26/41] sched_tag_run5 (772.1s)  elapsed 38.9 min, eta 22.5 min
+  [27/41] sched_tag_run8 (668.0s)  elapsed 39.8 min, eta 20.6 min
+  [28/41] sched_tag_run9 (675.9s)  elapsed 40.3 min, eta 18.7 min
+  [29/41] sched_lag_run0 (1051.4s)  elapsed 50.4 min, eta 20.8 min
+  [30/41] sched_lag_run1 (1058.4s)  elapsed 51.0 min, eta 18.7 min
+  [31/41] sched_lag_run2 (1041.9s)  elapsed 56.0 min, eta 18.1 min
+  [32/41] sched_lag_run3 (1040.9s)  elapsed 56.1 min, eta 15.8 min
+  [33/41] sched_lag_run5 (1046.3s)  elapsed 56.4 min, eta 13.7 min
+  [34/41] sched_lag_run4 (1060.2s)  elapsed 56.5 min, eta 11.6 min
+  [35/41] static_generic_lag (64.1s)  elapsed 57.2 min, eta 9.8 min
+  [36/41] static_minimax_lag (80.9s)  elapsed 57.3 min, eta 8.0 min
+  [37/41] sched_lag_run6 (1050.2s)  elapsed 57.3 min, eta 6.2 min
+  [38/41] static_reference_lag (63.6s)  elapsed 57.4 min, eta 4.5 min
+  [39/41] sched_lag_run7 (1051.3s)  elapsed 57.9 min, eta 3.0 min
+  [40/41] sched_lag_run8 (838.0s)  elapsed 64.3 min, eta 1.6 min
+  [41/41] sched_lag_run9 (835.5s)  elapsed 64.9 min, eta 0.0 min
+2026-11-06 13:14:13 finished in 64.9 min
+station  minimax +0.33 [+0.23,+0.43]  generic +0.67 [+0.43,+0.94]  adaptive +0.87 [+0.68,+1.07]  reference +0.89 [+0.70,+1.08]
+         Q_A=True  learning gain +0.20 [+0.07,+0.33]  Q_B=True
+nit      minimax +0.22 [+0.12,+0.32]  generic +1.25 [+1.03,+1.49]  adaptive +1.28 [+1.07,+1.50]  reference +1.35 [+1.13,+1.56]
+         Q_A=False  learning gain +0.03 [-0.07,+0.13]  Q_B=False
+tag      minimax +0.06 [-0.07,+0.19]  generic +1.21 [+0.93,+1.48]  adaptive +1.24 [+0.94,+1.52]  reference +1.30 [+1.01,+1.60]
+         Q_A=False  learning gain +0.03 [-0.12,+0.18]  Q_B=False
+lag      minimax +0.22 [+0.06,+0.38]  generic +1.13 [+0.84,+1.41]  adaptive +1.17 [+0.88,+1.46]  reference +1.22 [+0.95,+1.51]
+         Q_A=False  learning gain +0.04 [-0.10,+0.18]  Q_B=False
+done in 65.0 min -> /Users/hanysa/Desktop/poker/results/final

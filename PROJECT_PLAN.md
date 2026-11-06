@@ -554,3 +554,4 @@ timestamped logs; secondary-experiment runner; tests + dry runs for each.
 Order: core Exp 1+2, then e3, e7, e4, e6, e8, l2, s1, l1, s2, e5. Each finished step is committed automatically
 ("Results: <step> (OK|FAILED)"); progress lines in results/logs/run_all_progress.log.
 | paused | 2026-11-05 22:01 | stopped by request during core Exp 1+2: 11 of 52 jobs saved (all valid, no partial files). Resume: `./experiments/run_all.sh 8` (skips finished jobs) |
+| resumed | 2026-11-06 12:09 | `./experiments/run_all.sh 8` |
