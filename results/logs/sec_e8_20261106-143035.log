@@ -1,1 +1,9 @@
 2026-11-06 14:30:35 22 jobs, 0 already done, running 22 on 8 workers -> /Users/hanysa/Desktop/poker/results/secondary/e8
+  [1/22] no_fading_switching_run0 (1291.6s)  elapsed 21.5 min, eta 452.2 min
+  [2/22] no_fading_switching_run7 (1299.1s)  elapsed 21.7 min, eta 216.6 min
+  [3/22] no_fading_switching_run2 (1301.4s)  elapsed 21.7 min, eta 137.4 min
+  [4/22] no_fading_switching_run4 (1302.1s)  elapsed 21.7 min, eta 97.7 min
+  [5/22] no_fading_switching_run5 (1302.5s)  elapsed 21.7 min, eta 73.8 min
+  [6/22] no_fading_switching_run6 (1303.5s)  elapsed 21.7 min, eta 58.0 min
+  [7/22] no_fading_switching_run1 (1305.1s)  elapsed 21.8 min, eta 46.6 min
+  [8/22] no_fading_switching_run3 (1307.5s)  elapsed 21.8 min, eta 38.1 min

@@ -613,3 +613,10 @@ The equal-probability start is much worse everywhere and has not caught up after
 vs 0.04-0.08), as V3 10.1 predicted: with no "stronger hands play stronger" knowledge, a raise says nothing about the
 cards, so hand reading fails until enough data arrives; with alpha = 20 the weak prior is also slow to wash out.
 P_default's single piece of poker knowledge is worth 0.2-0.6 chips/hand.
+
+### Note: Mac sleep (2026-11-06 ~15:00-15:55)
+E8's second wave ran ~3x longer than the first: pmset log shows the Mac went into Deep Idle sleep while the user was
+away, freezing the jobs (no data lost - all finished results saved, running jobs simply paused). Fix: `caffeinate -i -s`
+attached to the run_all.sh process (pid 45550) - prevents idle/system sleep on AC power until the run ends, then
+stops by itself. Closing the lid can still force sleep. Job "seconds" for jobs that spanned the sleep include the
+sleep time, so they are not valid timing measurements (E5 timing must be read with this in mind).
