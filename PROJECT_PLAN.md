@@ -633,3 +633,19 @@ Flat lines vs LAG on E8's own test deals: generic 1.00, reference 1.05 (static j
 - Fading recovers faster (model error at 120 hands 0.145 vs 0.184; chips ahead from 120 to 500 hands), but keeps only
   ~50 hands of memory, so it ends noisier (model error 0.103 vs 0.081 at 1000; chips 1.04 vs 1.08, difference -0.04
   [-0.14, +0.07], not significant). Classic adaptation-speed vs accuracy trade-off.
+
+### L2 hard-only vs hard+soft updates (finished 18:28; R = 10; points 0..1000)
+Determinism check: the hard+soft runs repeat the core runs with identical seeds and came out **bit-for-bit identical**
+(chips per deal and learned counts) - the pipeline is fully reproducible.
+| Opponent | hard+soft 0 -> 1000 | hard-only 0 -> 1000 | hard-only - hard+soft at 1000 | model error at 1000 (h+s / hard) |
+|---|---|---|---|---|
+| Station | 0.67 -> 0.87 | 0.67 -> 0.67 | -0.20 [-0.33, -0.08] | 0.035 / 0.068 |
+| Nit | 1.25 -> 1.28 | 1.25 -> **0.87** | -0.42 [-0.55, -0.28] | 0.056 / 0.085 |
+| TAG | 1.21 -> 1.24 | 1.21 -> **1.03** | -0.20 [-0.38, -0.03] | 0.074 / 0.128 |
+| LAG | 1.13 -> 1.17 | 1.13 -> **0.84** | -0.32 [-0.52, -0.14] | 0.065 / 0.095 |
+- Hard-only learning does not just learn less: it gets WORSE with more hands, falling below the generic agent
+  (Nit 1.25 -> 0.87). Showdown hands are a biased sample: players who fold never show their cards, so hard-only
+  never counts a fold. The fold probabilities only keep their prior pseudo-counts while calls/raises keep growing,
+  so the model drifts to "this opponent never folds" and the agent stops bluffing / pays off too much.
+- Soft updates are what make learning work here (V3 11.3: "Fold numbers are learned only through soft updates").
+  Strong answer to the lecturer's question.
