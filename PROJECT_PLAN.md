@@ -744,6 +744,35 @@ in 10/10 runs (E3). Most learning happens in the first ~200 hands.
 - S1: conclusions do not depend on alpha in 5-20; alpha 1 hurts early.
 - S2: replication - learning replicates exactly; chip effects are small and noisy (see 2 above).
 
+**Key finding - built-in learning bias at the raise cap (found by the E7 sanity check)**
+- *Symptom.* In E7 the opponent plays exactly P_default, so the agent starts with the true model. Learning should only
+  add noise that shrinks with more data. Instead the model error settles at ~0.045 and does not shrink: a systematic
+  bias (V3 E7: "otherwise learning has a built-in bias").
+- *Where.* Only in the "facing a re-raise" situation, strong hands (mean over 10 runs, after 1,000 hands):
+
+  | Row | true (P_default) F / C / R | learned F / C / R |
+  |---|---|---|
+  | re-raise, Very Strong | 0.01 / 0.44 / **0.55** | 0.02 / 0.59 / **0.39** |
+  | re-raise, Strong | 0.05 / 0.62 / **0.33** | 0.06 / 0.68 / **0.26** |
+
+  The agent learns that strong hands re-raise less often than they really do.
+- *Cause.* At most 4 raises per round (the big blind counts as the first pre-flop). Once the cap is reached the
+  opponent can only fold or call, so a strong hand calls - a forced choice. That decision is counted in the same
+  "earlier raise" row as the normal re-raise decisions, where raising was allowed. Strong hands reach the cap often
+  (they keep raising), so these forced calls pile up and pull the row's raise share down (0.55 -> 0.39).
+- *Origin.* V3 11.1: at the raise limit "the 'earlier raise' row is used with Raise removed". That is correct for
+  PREDICTION (the model must know raise is impossible there) and our code does that. We also applied it to COUNTING
+  (implementation decision 8, section 11) - a forced call is not evidence that the player prefers calling.
+- *Impact.* Small: 2 of 25 rows; E7's chips stay flat; core conclusions unchanged. But the agent slightly underrates
+  how strong a re-raising opponent is, for every opponent, and part of the remaining model error (e.g. TAG/LAG
+  ~0.065-0.075) is this bias rather than lack of data.
+- *Fix (not yet run).* Do not count cap decisions as evidence about raising: either skip them, or use them only for
+  the fold-vs-call ratio (they say how often the player folds rather than calls, nothing about raising). To be run as
+  a clearly labelled post-hoc variant ("cap-corrected"), rerunning E7 and Exp 2; success = E7 model error shrinking
+  toward 0. The frozen core results stay as they are; the report shows both.
+- *Lesson for the report.* The sanity check did its job: a design rule that is correct for prediction silently
+  biased estimation, and only an experiment with a known answer exposed it.
+
 **Open items for the user**
 1. Decide on the cap-counting fix (E7): a clearly labelled post-hoc variant (do not count decisions at the raise cap)
    + rerun of E7 and Exp 2.
