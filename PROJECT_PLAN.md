@@ -813,3 +813,10 @@ in 10/10 runs (E3). Most learning happens in the first ~200 hands.
   reach the raise cap most often), but chips do not change significantly for any opponent. So the bias was real but
   did not affect the core conclusions.
 - Recommendation for future work / the final version: use 'ratio' counting. The frozen results stay as reported.
+
+## 18. GitHub (2026-11-07)
+- Repo: https://github.com/hanysaada/PokerProject (remote `origin`), branch `main` + tag `frozen-v1`.
+- Before the first push all 52 local commits were re-authored from the work email to
+  Hany Saada <hany.saada@campus.technion.ac.il> (content, dates and tag unchanged; verified identical trees).
+- PDFs (design doc, proposal, course handout) are not in the repo (*.pdf ignored). README.md added.
+- Pushing is done by the user from their own terminal (personal access token; Code Defender pre-push hook runs).
