@@ -13,6 +13,7 @@ reported whatever it shows. Outputs: results/secondary/<id>/ (raw/, summary.json
   l2  hard-only vs hard+soft updates (lecturer)
   s1  alpha sensitivity on the test opponents (the frozen alpha stays the one used for the core results)
   s2  independent replication of Experiments 1 + 2 with a new seed root
+  c1  cap-corrected counting (post-hoc, after the E7 finding): E7 + Exp 2 with cap_counting 'ratio' / 'skip'
 """
 
 import argparse
@@ -363,7 +364,96 @@ def s2(cfg, out, dry, workers):
     run_experiments.print_summary(summary)
 
 
-EXPERIMENTS = {"e3": e3, "e4": e4, "e5": e5, "e6": e6, "e7": e7, "e8": e8, "l1": l1, "l2": l2, "s1": s1, "s2": s2}
+def c1(cfg, out, dry, workers):
+    """Cap-corrected counting (post-hoc, after the E7 finding; PROJECT_PLAN section 16).
+    Same seeds as E7 and the core Exp 2, so every difference is paired and caused only by the counting rule.
+      E7 part : opponent = P_default, cap_counting 'ratio' and 'skip' vs the frozen E7 ('v3')
+      Exp 2   : the four test opponents, cap_counting 'ratio' vs the frozen core runs ('v3')"""
+    e7_src = os.path.join(harness.ROOT, "results", "dryrun_secondary" if dry else "secondary", "e7", "raw")
+    core_src = os.path.join(harness.ROOT, "results", "dryrun" if dry else "final", "raw")
+    e7_runs, e7_pts = (2, [0, 10, 20]) if dry else (10, list(range(0, 1001, 100)))
+    core_runs = {o: (1 if dry else cfg["runs"][o]) for o in cfg["opponents"]}
+    js = []
+    for mode in ("ratio", "skip"):
+        c = dict(cfg, cap_counting=mode)
+        for r in range(e7_runs):
+            js.append(sched(c, f"e7_{mode}_run{r}", "p_default", r, ["test", cfg["test_deals"], "p_default_player"],
+                            test_points=e7_pts))
+    c = dict(cfg, cap_counting="ratio")
+    for o in cfg["opponents"]:
+        for r in range(core_runs[o]):
+            js.append(sched(c, f"core_ratio_{o}_run{r}", o, r, ["test", cfg["test_deals"], o],
+                            agreement_deals=cfg.get("agreement_deals", 0)))
+    res = jobs.run_jobs(js, out, workers, fresh=dry, name="sec_c1")
+
+    def load(path):
+        with open(path) as f:
+            return json.load(f)
+
+    from pokerai.models import LearnedModel, load_p_default
+    pd = load_p_default()
+
+    def learned_rows(runs_json):
+        """Mean learned (F, C, R) in the re-raise situation for Strong and Very Strong."""
+        out_rows = {}
+        for k, name in ((3, "S"), (4, "VS")):
+            vals = []
+            for rj in runs_json:
+                m = LearnedModel(pd, cfg["alpha"])
+                m.counts = np.array(rj["counts"])
+                if rj.get("cap_counts"):
+                    m.cap_counts = np.array(rj["cap_counts"])
+                m._cache = None
+                vals.append(m.probs(3, k))
+            out_rows[name] = np.mean(vals, axis=0).round(3).tolist()
+        return out_rows
+
+    summary = {"e7": {}, "exp2": {}}
+    v3_runs = [load(os.path.join(e7_src, f"vs_p_default_player_p_default_player_run{r}.json")) for r in range(e7_runs)]
+    summary["e7"]["true_P_default"] = {"S": pd.probs(3, 3).round(3).tolist(), "VS": pd.probs(3, 4).round(3).tolist()}
+    series = {"v3 (frozen)": (e7_pts, np.array([r["chips"] for r in v3_runs]))}
+    for mode, runs_json in (("v3", v3_runs),) + tuple(
+            (m, [res[f"e7_{m}_run{r}"] for r in range(e7_runs)]) for m in ("ratio", "skip")):
+        summary["e7"][mode] = {"model_distance_mean": np.nanmean([r["model_distance"] for r in runs_json], axis=0).tolist(),
+                               "reraise_rows_learned": learned_rows(runs_json),
+                               "final_chips": ci(np.array([r["chips"][-1] for r in runs_json]), cfg)}
+        if mode != "v3":
+            series[mode] = (e7_pts, np.array([r["chips"] for r in runs_json]))
+    curves_plot(os.path.join(out, "c1_e7_chips.png"), "C1: E7 sanity check with cap-corrected counting", series, cfg=cfg)
+    fig, ax = plt.subplots(figsize=(7, 4))
+    for i, mode in enumerate(("v3", "ratio", "skip")):
+        ax.plot(e7_pts, summary["e7"][mode]["model_distance_mean"], "o-", color=COLORS(i), label=mode)
+    ax.set_xlabel("Number of opponent hands observed")
+    ax.set_ylabel("model error (visit-weighted half-L1 to truth)")
+    ax.set_title("C1: E7 model error by cap-counting rule")
+    ax.spines[["top", "right"]].set_visible(False)
+    ax.legend(frameon=False)
+    fig.tight_layout()
+    fig.savefig(os.path.join(out, "c1_e7_model_error.png"), dpi=150)
+    plt.close(fig)
+
+    for o in cfg["opponents"]:
+        old = [load(os.path.join(core_src, f"sched_{o}_run{r}.json")) for r in range(core_runs[o])]
+        new = [res[f"core_ratio_{o}_run{r}"] for r in range(core_runs[o])]
+        a_old, a_new = np.array([r["chips"] for r in old]), np.array([r["chips"] for r in new])
+        gen = np.array(load(os.path.join(core_src, f"static_generic_{o}.json"))["chips"])
+        summary["exp2"][o] = {
+            "v3_final": ci(a_old[:, -1, :], cfg), "ratio_final": ci(a_new[:, -1, :], cfg),
+            "ratio_minus_v3_final": diff(a_new[:, -1, :], a_old[:, -1, :], cfg),
+            "ratio_minus_generic_final": diff(a_new[:, -1, :], gen, cfg),
+            "v3_minus_generic_final": diff(a_old[:, -1, :], gen, cfg),
+            "model_distance_v3": np.nanmean([r["model_distance"] for r in old], axis=0).tolist(),
+            "model_distance_ratio": np.nanmean([r["model_distance"] for r in new], axis=0).tolist(),
+            "agreement_v3": np.mean([r["agreement"] for r in old], axis=0).tolist() if old[0].get("agreement") else [],
+            "agreement_ratio": np.mean([r["agreement"] for r in new], axis=0).tolist() if new[0].get("agreement") else []}
+        pts = old[0]["hands"]
+        curves_plot(os.path.join(out, f"c1_exp2_{o}.png"), f"C1: Exp 2 vs {o}, frozen vs cap-corrected",
+                    {"v3 (frozen)": (pts, a_old), "ratio (cap-corrected)": (pts, a_new)},
+                    {"generic": gen}, cfg=cfg)
+    finish(out, summary, cfg)
+
+
+EXPERIMENTS = {"c1": c1, "e3": e3, "e4": e4, "e5": e5, "e6": e6, "e7": e7, "e8": e8, "l1": l1, "l2": l2, "s1": s1, "s2": s2}
 
 
 def main():

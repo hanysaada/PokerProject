@@ -778,3 +778,14 @@ in 10/10 runs (E3). Most learning happens in the first ~200 hands.
    + rerun of E7 and Exp 2.
 2. Report writing (section 10 step 10).
 3. Proposal comments: the lecturer's two suggestions (bucket count, hard vs soft) now have answers (L1, L2).
+
+## 17. C1 - cap-corrected counting (post-hoc variant, requested by the user 2026-11-07)
+- Code: `cap_counting` option in learning.update ('v3' = frozen default, 'ratio', 'skip'); `LearnedModel.cap_counts`
+  holds fold/call decisions taken at the raise cap. 'ratio': the raise share is estimated only from decisions where
+  raising was allowed; cap decisions only inform the fold/call split. With no cap data the table is exactly the old one.
+- Verified: the frozen 'v3' path is bit-for-bit identical to commit 8317ee9 (old worktree vs new code, same schedule).
+  Unit test: synthetic re-raise/VS data with forced cap calls -> 'v3' raise share < 0.35, 'ratio' 0.55 +- 0.02 (truth 0.55).
+- Experiment `secondary c1`: E7 with 'ratio' and 'skip' (R = 10, same seeds as E7) and core Exp 2 with 'ratio'
+  (4 opponents, R = 10, same seeds and test deals as the core) -> all differences are paired and caused only by the
+  counting rule. Frozen results are not changed. Success criterion (stated before running): E7 model error with
+  'ratio' shrinks toward 0 instead of settling at ~0.045, and the re-raise rows approach P_default.

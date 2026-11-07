@@ -123,6 +123,7 @@ class ScheduleResult:
     learning_block_chips: List[float] = field(default_factory=list)   # mean chips/hand per block
     type_labels: List[list] = field(default_factory=list)   # (hand, label) every 10 learning hands
     counts: list = None                                      # final P_learned counts
+    cap_counts: list = None                                  # cap fold/call counts (cap-corrected variants)
 
 
 def type_lines():
@@ -163,9 +164,10 @@ def learning_schedule(cfg: dict, opponent: str, run: int, test_deals, total: int
     spec = OpponentSpec(opponent) if opp_model is None else None
     model_at = (lambda i: opp_model) if opp_model is not None else spec.model_at
     learner_mode = cfg.get("learning_mode", "hard_and_soft")
+    cap_counting = cfg.get("cap_counting", "v3")
     agent = make_agent("adaptive", seed=seed(cfg, "learn", opponent, run, "agent"),
                        mc_samples=cfg["mc_samples"], alpha=cfg["alpha"], num_buckets=agent_buckets, prior=prior,
-                       learner=lambda m, rec: learning.update(m, rec, learner_mode, decay))
+                       learner=lambda m, rec: learning.update(m, rec, learner_mode, decay, cap_counting))
     opp_seed = seed(cfg, "learn", opponent, run, "opp")
     opp = SimOpponent(model_at(0), opp_seed)
     learn_deals = make_deals(cfg, "learn", total, opponent, run)
@@ -202,6 +204,7 @@ def learning_schedule(cfg: dict, opponent: str, run: int, test_deals, total: int
         else:
             res.model_distance.append(float("nan"))
     res.counts = agent.model.counts.tolist()
+    res.cap_counts = agent.model.cap_counts.tolist()
     return res
 
 

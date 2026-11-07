@@ -42,7 +42,8 @@ def _run(job):
                                       agent_buckets=job.get("agent_buckets"), prior=job.get("prior", "p_default"),
                                       decay=job.get("decay"), agreement_deals=job.get("agreement_deals", 0))
         out = {"hands": r.hands, "chips": r.chips, "model_distance": r.model_distance, "agreement": r.agreement,
-               "learning_block_chips": r.learning_block_chips, "type_labels": r.type_labels, "counts": r.counts}
+               "learning_block_chips": r.learning_block_chips, "type_labels": r.type_labels, "counts": r.counts,
+               "cap_counts": r.cap_counts}
     elif job["kind"] == "static":
         deals = deals_for(cfg, job["deals"])
         counts = None

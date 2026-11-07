@@ -35,32 +35,46 @@ def hand_range_from_record(model, record) -> Range:
     return r
 
 
-def observations(model, record):
-    """List of (situation, bucket_weights[num_buckets], action) for one hand."""
+def observations(model, record, with_cap: bool = False):
+    """List of (situation, bucket_weights[num_buckets], action) for one hand
+    (with_cap=True appends the event's raise-cap flag as a 4th element)."""
     nb = model.num_buckets
     obs = []
     if record.opp_hole is not None:
         for e in record.opp_events:
             k = bucket(record.opp_hole, record.board[:BOARD_LEN[e.street]], nb)
-            obs.append((e.situation, np.eye(nb)[k], e.action))
+            obs.append((e.situation, np.eye(nb)[k], e.action) + ((e.cap,) if with_cap else ()))
         return obs
     if not record.opp_events:
         return obs
     final = hand_range_from_record(model, record)
     for e in record.opp_events:
         mass = final.bucket_mass(bucket_all(record.board[:BOARD_LEN[e.street]], nb), nb)
-        obs.append((e.situation, mass / mass.sum(), e.action))
+        obs.append((e.situation, mass / mass.sum(), e.action) + ((e.cap,) if with_cap else ()))
     return obs
 
 
-def update(model, record, mode: str = "hard_and_soft", decay: float = None) -> int:
+def update(model, record, mode: str = "hard_and_soft", decay: float = None, cap_counting: str = "v3") -> int:
     """Add the observations of one learning hand to a LearnedModel. Returns how many.
-    decay (V3 E8): fade all earlier counts by this factor once per hand, before adding the new ones."""
-    obs = [] if (mode == "hard_only" and record.opp_hole is None) else observations(model, record)
+    decay (V3 E8): fade all earlier counts by this factor once per hand, before adding the new ones.
+    cap_counting: how a decision taken AT the raise cap (raise impossible) is counted -
+      'v3'    as an ordinary fold/call in the earlier-raise row (frozen design; biases the raise share down)
+      'ratio' only in the fold-vs-call split, not in the raise share (cap-corrected)
+      'skip'  not counted at all"""
+    if cap_counting not in ("v3", "ratio", "skip"):
+        raise ValueError(cap_counting)
+    obs = [] if (mode == "hard_only" and record.opp_hole is None) else observations(model, record, with_cap=True)
     if decay is not None:
         model.fade(decay)
     if not obs:
         return 0
-    for situation, weights, action in obs:
-        model.add(situation, weights, action)
-    return len(obs)
+    added = 0
+    for situation, weights, action, cap in obs:
+        if cap and cap_counting == "skip":
+            continue
+        if cap and cap_counting == "ratio":
+            model.add_cap(situation, weights, action)
+        else:
+            model.add(situation, weights, action)
+        added += 1
+    return added

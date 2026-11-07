@@ -86,14 +86,31 @@ class LearnedModel(OpponentModel):
         self.prior = prior.table().copy()
         self.alpha = float(alpha)
         self.counts = np.zeros_like(self.prior)
+        # fold/call decisions taken AT the raise cap (raise impossible), kept apart for the
+        # cap-corrected estimator (PROJECT_PLAN section 16); all zero under the frozen V3 counting
+        self.cap_counts = np.zeros(self.prior.shape[:2] + (2,))
         self.name = name
         self._cache = None
 
     def table(self) -> np.ndarray:
         if self._cache is None:
             n = self.counts.sum(axis=-1, keepdims=True)
-            self._cache = (self.alpha * self.prior + self.counts) / (self.alpha + n)
+            t = (self.alpha * self.prior + self.counts) / (self.alpha + n)
+            if self.cap_counts.any():
+                # Raise share from decisions where raising was allowed; cap decisions only
+                # inform how the rest splits between fold and call.
+                fc = self.alpha * self.prior[..., :2] + self.counts[..., :2] + self.cap_counts
+                t = t.copy()
+                t[..., :2] = (1.0 - t[..., 2:3]) * fc / fc.sum(axis=-1, keepdims=True)
+            self._cache = t
         return self._cache
+
+    def add_cap(self, situation: int, bucket_weights: np.ndarray, action: int) -> None:
+        """A fold/call observed at the raise cap (cap-corrected counting)."""
+        if action not in (0, 1):
+            raise ValueError("only fold/call are possible at the raise cap")
+        self.cap_counts[situation, :, action] += bucket_weights
+        self._cache = None
 
     def add(self, situation: int, bucket_weights: np.ndarray, action: int) -> None:
         """Add one observation of `action`, spread over buckets by `bucket_weights` (sums to 1)."""
@@ -103,16 +120,18 @@ class LearnedModel(OpponentModel):
     def fade(self, factor: float) -> None:
         """count <- factor * count (V3 E8: fading old observations for a style-switching opponent)."""
         self.counts *= factor
+        self.cap_counts *= factor
         self._cache = None
 
     def num_observations(self) -> float:
-        return float(self.counts.sum())
+        return float(self.counts.sum() + self.cap_counts.sum())
 
     def copy(self) -> "LearnedModel":
         m = LearnedModel.__new__(LearnedModel)
         m.prior = self.prior.copy()
         m.alpha = self.alpha
         m.counts = self.counts.copy()
+        m.cap_counts = self.cap_counts.copy()
         m.name = self.name
         m._cache = None
         return m
