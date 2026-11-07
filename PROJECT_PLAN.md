@@ -698,3 +698,54 @@ Chips/hand at 100 / 300 / 1000 hands (0 hands = 0.67 / 1.25 / 1.21 / 1.13 for ev
 - Report wording: learning reliably improves the model of every opponent; it turns into a small chip gain that is
   significant for the Calling Station only when both test sets are pooled; the generic agent is already close to the
   perfect-model reference for these opponents with this decision engine.
+
+### E5 search depth (finished 2026-11-07 03:47; adaptive = 5 frozen models from the core runs)
+Compared on the SAME first 500 test deals (next_street was only run on 500 because of its cost):
+| Opponent | one step | end of round (design) | next street | next - round | one step - round | s/hand (one / round / next) |
+|---|---|---|---|---|---|---|
+| Station | 0.55 | **0.82** | 0.69 | -0.12 [-0.35, +0.09] | -0.26 [-0.49, -0.03] | 0.08 / 0.03 / 4.5 |
+| Nit | 0.65 | **1.25** | 1.19 | -0.06 [-0.27, +0.13] | -0.60 [-0.85, -0.33] | 0.01 / 0.02 / 3.9 |
+| TAG | 0.25 | **1.17** | 0.96 | -0.21 [-0.53, +0.14] | -0.92 [-1.28, -0.57] | 0.01 / 0.02 / 3.8 |
+| LAG | 0.85 | **1.31** | 0.93 | -0.38 [-0.74, -0.04] | -0.46 [-0.79, -0.17] | 0.01 / 0.05 / 4.2 |
+- One step (pot odds, no opponent reply, no fold equity) is much worse everywhere: modelling the opponent's reply is
+  where the value is.
+- Searching into the next street is NOT better - never significantly better, significantly worse vs LAG - and ~100x
+  slower (about 4 s per hand). Likely reason: only 6 sampled cards per chance node make its EV estimates noisy, and its
+  leaf still ignores the betting after that street. The design's end-of-round depth is the best of the three.
+
+---
+
+## 16. FINAL RESULTS SUMMARY (all experiments finished 2026-11-07 03:47)
+
+Setup: heads-up limit hold'em; 4 test opponents; frozen config alpha 20, MC 1000, 1,000 test deals x 2 seats,
+R = 10 (tag `frozen-v1`). Everything reproducible (L2 re-ran 40 core runs bit-for-bit identically).
+
+**Research question - does modelling the opponent help?**
+1. vs worst-case/minimax: **yes, clearly**, every opponent (+0.5 to +1.2 chips/hand).
+2. vs the generic (non-learning) Expectimax: **small gain**. Core run: Station +0.20 (significant), others n.s.;
+   independent replication: TAG +0.17 (significant), Station +0.01. Pooled over both test sets: Station +0.11
+   [+0.01, +0.20] (significant), TAG +0.10 [-0.00, +0.21], LAG +0.06, Nit -0.04 (n.s.).
+3. Why small: the generic agent is already close to the perfect-model reference (reference - generic is only
+   ~0.03-0.22 chips/hand), because P_default is a reasonable model of these opponents and the decision engine only
+   searches to the end of the betting round.
+**Does it learn?** Yes, robustly and reproducibly: model error to P_true falls for every opponent (e.g. Station
+0.19 -> 0.035), decision agreement with the reference rises (Station 0.79 -> 0.90), and the opponent type is identified
+in 10/10 runs (E3). Most learning happens in the first ~200 hands.
+
+**Secondary findings**
+- E4: 1000 MC samples is enough; error ~1/sqrt(N); decisions stable beyond ~500.
+- E5: end-of-round depth (design) beats one step (much) and next street (no better, 100x slower).
+- E6: P_default's "stronger hands play stronger" knowledge is worth 0.2-0.6 chips/hand over an equal-probability start.
+- E7: no spurious learning when there is nothing to learn (flat curve), but a **small built-in bias**: decisions at
+  the raise cap counted in the re-raise rows lower the strong-hand raise estimates (VS 0.55 -> 0.39).
+- E8: a model learned on one style hurts after a style switch; fading (0.98) recovers faster but ends noisier.
+- L1 (lecturer): >= 4-5 buckets needed; 2-3 significantly worse; nothing beats 5.
+- L2 (lecturer): soft updates are essential - hard-only learning gets worse with more hands (never sees folds).
+- S1: conclusions do not depend on alpha in 5-20; alpha 1 hurts early.
+- S2: replication - learning replicates exactly; chip effects are small and noisy (see 2 above).
+
+**Open items for the user**
+1. Decide on the cap-counting fix (E7): a clearly labelled post-hoc variant (do not count decisions at the raise cap)
+   + rerun of E7 and Exp 2.
+2. Report writing (section 10 step 10).
+3. Proposal comments: the lecturer's two suggestions (bucket count, hard vs soft) now have answers (L1, L2).
