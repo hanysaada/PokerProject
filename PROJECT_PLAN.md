@@ -766,16 +766,16 @@ in 10/10 runs (E3). Most learning happens in the first ~200 hands.
 - *Impact.* Small: 2 of 25 rows; E7's chips stay flat; core conclusions unchanged. But the agent slightly underrates
   how strong a re-raising opponent is, for every opponent, and part of the remaining model error (e.g. TAG/LAG
   ~0.065-0.075) is this bias rather than lack of data.
-- *Fix (not yet run).* Do not count cap decisions as evidence about raising: either skip them, or use them only for
-  the fold-vs-call ratio (they say how often the player folds rather than calls, nothing about raising). To be run as
-  a clearly labelled post-hoc variant ("cap-corrected"), rerunning E7 and Exp 2; success = E7 model error shrinking
-  toward 0. The frozen core results stay as they are; the report shows both.
+- *Fix - tested in C1 (section 17).* Cap decisions are used only for the fold-vs-call split ('ratio'). E7: the re-raise
+  rows now match the truth (VS raise 0.557 vs true 0.55; was 0.393) and the model error keeps shrinking
+  (0.029 at 1,000 hands, was flat at 0.045). Exp 2: model error of TAG and LAG drops by about a third
+  (0.074 -> 0.052, 0.065 -> 0.043); chips unchanged for every opponent (all differences n.s.). The bias was real,
+  hurt model accuracy for aggressive opponents, and did not change any conclusion. Frozen results stay as reported.
 - *Lesson for the report.* The sanity check did its job: a design rule that is correct for prediction silently
   biased estimation, and only an experiment with a known answer exposed it.
 
 **Open items for the user**
-1. Decide on the cap-counting fix (E7): a clearly labelled post-hoc variant (do not count decisions at the raise cap)
-   + rerun of E7 and Exp 2.
+1. ~~Cap-counting fix~~ - done (C1, section 17): fixes the bias, no change in conclusions.
 2. Report writing (section 10 step 10).
 3. Proposal comments: the lecturer's two suggestions (bucket count, hard vs soft) now have answers (L1, L2).
 
@@ -789,3 +789,27 @@ in 10/10 runs (E3). Most learning happens in the first ~200 hands.
   (4 opponents, R = 10, same seeds and test deals as the core) -> all differences are paired and caused only by the
   counting rule. Frozen results are not changed. Success criterion (stated before running): E7 model error with
   'ratio' shrinks toward 0 instead of settling at ~0.045, and the re-raise rows approach P_default.
+
+### C1 results (finished 2026-11-07 14:48, 1h56m)
+**E7 sanity check, opponent = P_default (R = 10, paired with the frozen E7):**
+| counting | model error at 100 / 300 / 600 / 1000 hands | re-raise S (F/C/R) | re-raise VS (F/C/R) |
+|---|---|---|---|
+| truth (P_default) | 0 | 0.05 / 0.62 / 0.33 | 0.01 / 0.44 / 0.55 |
+| v3 (frozen) | 0.045 / 0.045 / 0.045 / 0.043 (flat) | 0.055 / 0.684 / **0.262** | 0.015 / 0.592 / **0.393** |
+| **ratio** | 0.038 / 0.036 / 0.030 / 0.029 (shrinking) | 0.048 / 0.628 / **0.324** | 0.008 / 0.435 / **0.557** |
+| skip | 0.039 / 0.035 / 0.033 / 0.032 (shrinking) | 0.050 / 0.637 / **0.313** | 0.010 / 0.439 / **0.551** |
+- **Success criterion met:** with the fix the re-raise rows match the truth (VS raise 0.557 vs 0.55) and the model error
+  keeps shrinking with more data (remaining error = sampling noise). 'ratio' is slightly better than 'skip' (uses the
+  cap decisions for the fold/call split). Chips unchanged (flat, as before).
+
+**Exp 2 with 'ratio' vs the frozen core (same seeds and test deals; adaptive at 1000 hands):**
+| Opponent | v3 | ratio | ratio - v3 | model error v3 -> ratio | agreement v3 -> ratio |
+|---|---|---|---|---|---|
+| Station | 0.87 | 0.88 | +0.01 [-0.05, +0.07] | 0.035 -> 0.036 | 0.897 -> 0.900 |
+| Nit | 1.28 | 1.31 | +0.03 [-0.02, +0.07] | 0.056 -> 0.058 | 0.907 -> 0.908 |
+| TAG | 1.24 | 1.28 | +0.05 [-0.04, +0.15] | **0.074 -> 0.052** | 0.926 -> 0.937 |
+| LAG | 1.17 | 1.13 | -0.04 [-0.12, +0.04] | **0.065 -> 0.043** | 0.878 -> 0.883 |
+- The fix makes the model of the aggressive opponents clearly more accurate (TAG -30%, LAG -34% model error; they
+  reach the raise cap most often), but chips do not change significantly for any opponent. So the bias was real but
+  did not affect the core conclusions.
+- Recommendation for future work / the final version: use 'ratio' counting. The frozen results stay as reported.
