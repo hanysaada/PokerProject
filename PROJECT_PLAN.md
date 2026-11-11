@@ -792,12 +792,12 @@ in 10/10 runs (E3). Most learning happens in the first ~200 hands.
 
 ### C1 results (finished 2026-11-07 14:48, 1h56m)
 **E7 sanity check, opponent = P_default (R = 10, paired with the frozen E7):**
-| counting | model error at 100 / 300 / 600 / 1000 hands | re-raise S (F/C/R) | re-raise VS (F/C/R) |
+| counting | model error at 100 / 300 / 1000 hands | re-raise S (F/C/R) | re-raise VS (F/C/R) |
 |---|---|---|---|
 | truth (P_default) | 0 | 0.05 / 0.62 / 0.33 | 0.01 / 0.44 / 0.55 |
-| v3 (frozen) | 0.045 / 0.045 / 0.045 / 0.043 (flat) | 0.055 / 0.684 / **0.262** | 0.015 / 0.592 / **0.393** |
-| **ratio** | 0.038 / 0.036 / 0.030 / 0.029 (shrinking) | 0.048 / 0.628 / **0.324** | 0.008 / 0.435 / **0.557** |
-| skip | 0.039 / 0.035 / 0.033 / 0.032 (shrinking) | 0.050 / 0.637 / **0.313** | 0.010 / 0.439 / **0.551** |
+| v3 (frozen) | 0.043 / 0.045 / 0.043 (flat) | 0.055 / 0.684 / **0.262** | 0.015 / 0.592 / **0.393** |
+| **ratio** | 0.038 / 0.037 / 0.029 (shrinking) | 0.048 / 0.628 / **0.324** | 0.008 / 0.435 / **0.557** |
+| skip | 0.039 / 0.036 / 0.032 (shrinking) | 0.050 / 0.637 / **0.313** | 0.010 / 0.439 / **0.551** |
 - **Success criterion met:** with the fix the re-raise rows match the truth (VS raise 0.557 vs 0.55) and the model error
   keeps shrinking with more data (remaining error = sampling noise). 'ratio' is slightly better than 'skip' (uses the
   cap decisions for the fold/call split). Chips unchanged (flat, as before).
@@ -820,3 +820,8 @@ in 10/10 runs (E3). Most learning happens in the first ~200 hands.
   Hany Saada <hany.saada@campus.technion.ac.il> (content, dates and tag unchanged; verified identical trees).
 - PDFs (design doc, proposal, course handout) are not in the repo (*.pdf ignored). README.md added.
 - Pushing is done by the user from their own terminal (personal access token; Code Defender pre-push hook runs).
+
+## 19. Final report (2026-11-11)
+- `docs/Adaptive_Poker_Agent_Final_Report_v6.pdf` (26 pages, LaTeX), written by Mohammad. Reviewed by Claude against the
+  committed results: all checked numbers (tables 1-12, percentages, medians, ratios, power estimate, pooled CIs) agree.
+  Minor suggestions listed in the review message (see conversation 2026-11-11). LaTeX source not yet in the repo.

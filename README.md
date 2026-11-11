@@ -28,6 +28,7 @@ AI project, course 236502, Technion, Spring 2026 — Hany Saada, Mohammad Zahalk
   time), P_default as the starting model is worth 0.2–0.6 chips/hand, end-of-round search depth beats both shallower
   and deeper variants.
 
+**Final report:** [docs/Adaptive_Poker_Agent_Final_Report_v6.pdf](docs/Adaptive_Poker_Agent_Final_Report_v6.pdf).
 Plain-language walk-through of everything: [docs/understanding_report.md](docs/understanding_report.md).
 Full design, decisions and results log: [PROJECT_PLAN.md](PROJECT_PLAN.md).
 
