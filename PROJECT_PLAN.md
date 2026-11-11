@@ -840,3 +840,13 @@ in 10/10 runs (E3). Most learning happens in the first ~200 hands.
   the ceiling, README/understanding report wording aligned with the review.
 - Report corrections v6 -> v7 written as exact replacement text: `docs/review/report_corrections.md`. To apply them the
   LaTeX source is needed (only the PDF is in the workspace; no TeX installed).
+
+## 21. Final report v7 (2026-11-11)
+- `docs/Adaptive_Poker_Agent_Final_Report_v7.pdf` (27 pages) rebuilt in LaTeX (`docs/report_src/main.tex`, tectonic)
+  by a subagent from the v6 PDF, with every correction of `docs/review/report_corrections.md` applied (M1-M6, m1-m11,
+  m12 sentence, C1-C5, student IDs, a short "Response to the proposal feedback" paragraph). Figures are v6's own,
+  cropped as vector PDFs (`figures/`), with hidden off-page v6 text stripped (`figures_clean/`, used by main.tex).
+- Claude's check: all corrections present in the text; layout reviewed page by page; Table 3 restructured to two lines
+  per opponent for the new Generic - worst-case column. The subagent had changed three adaptive CIs in Table 3 because
+  report_numbers.py used bootstrap seed 0 where summary.json uses the test-point seed; v6's values were right, the
+  script was fixed and the values restored.

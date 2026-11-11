@@ -32,8 +32,8 @@ def load(*parts):
         return json.load(f)
 
 
-def ci(x):
-    m, lo, hi = bootstrap_mean_ci(np.asarray(x), 2000, 0.95)
+def ci(x, seed=0):
+    m, lo, hi = bootstrap_mean_ci(np.asarray(x), 2000, 0.95, seed=seed)
     return f"{m:+.2f} [{lo:+.2f}, {hi:+.2f}]"
 
 
@@ -61,7 +61,7 @@ def main():
     for o in OPP:
         rs = runs(core, o)
         a, g, m, f = chips(rs), static(core, "generic", o), static(core, "minimax", o), static(core, "reference", o)
-        p(f"{NAME[o]:16s} minimax {ci(m)}  generic {ci(g)}  adaptive {ci(a)}  reference {ci(f)}")
+        p(f"{NAME[o]:16s} minimax {ci(m)}  generic {ci(g)}  adaptive {ci(a, seed=len(rs[0]['hands']) - 1)}  reference {ci(f)}")  # seed as in summary.json
         p(f"{'':16s} adaptive-minimax {d(a, m)}  adaptive-generic {d(a, g)}  adaptive-reference {d(a, f)}")
         p(f"{'':16s} reference-generic {d(f, g)}  generic-minimax (Expectimax vs worst case, same model) {d(g, m)}")
 

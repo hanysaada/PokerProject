@@ -32,7 +32,7 @@ AI project, course 236502, Technion, Spring 2026 — Hany Saada, Mohammad Zahalk
   and deeper variants. A sanity check with a known answer exposed a counting bias at the raise cap, fixed afterwards
   (C1, post-hoc) without changing any conclusion.
 
-**Final report:** [docs/Adaptive_Poker_Agent_Final_Report_v6.pdf](docs/Adaptive_Poker_Agent_Final_Report_v6.pdf).
+**Final report:** [docs/Adaptive_Poker_Agent_Final_Report_v7.pdf](docs/Adaptive_Poker_Agent_Final_Report_v7.pdf) (LaTeX source in `docs/report_src/`, build with `tectonic main.tex`; v6 kept for reference).
 Plain-language walk-through of everything: [docs/understanding_report.md](docs/understanding_report.md).
 Full design, decisions and results log: [PROJECT_PLAN.md](PROJECT_PLAN.md).
 

@@ -1,0 +1,1421 @@
+% Adaptive Poker Agent -- Final Project Report (v7)
+% Technion, course 236502 (AI Project). Build: tectonic main.tex
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.5cm,headheight=14pt]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,array,multirow,makecell}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
+\usepackage[font=small,labelfont=bf,margin=8pt]{caption}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\definecolor{linkblue}{rgb}{0,0,0.5}
+\usepackage[colorlinks=true,linkcolor=linkblue,citecolor=linkblue,urlcolor=linkblue]{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+
+\linespread{1.045}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.8}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{4}
+
+% ---------- cross-reference names ----------
+\crefname{section}{Section}{Sections}
+\Crefname{section}{Section}{Sections}
+\crefname{subsection}{Section}{Sections}
+\Crefname{subsection}{Section}{Sections}
+\crefname{table}{Table}{Tables}
+\Crefname{table}{Table}{Tables}
+\crefname{figure}{Fig.}{Figs.}
+\Crefname{figure}{Figure}{Figures}
+\crefname{equation}{Eq.}{Eqs.}
+\Crefname{equation}{Equation}{Equations}
+\creflabelformat{equation}{(#2#1#3)}
+\crefname{algorithm}{Algorithm}{Algorithms}
+\Crefname{algorithm}{Algorithm}{Algorithms}
+
+% ---------- header / footer ----------
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small 236502 -- AI Project}
+\rhead{\small Adaptive Poker Agent}
+\cfoot{\thepage}
+
+% ---------- notation ----------
+\newcommand{\Pdef}{P_{\mathrm{default}}}
+\newcommand{\Ptrue}{P_{\mathrm{true}}}
+\newcommand{\Plearn}{P_{\mathrm{learned}}}
+\newcommand{\aF}{\mathsf{F}}
+\newcommand{\aC}{\mathsf{C}}
+\newcommand{\aR}{\mathsf{R}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\pot}{\textsc{pot}}
+\newcommand{\dTV}{\bar d_{TV}}
+\newcommand{\B}[1]{{\boldmath\bfseries #1}}   % bold table entry (significant paired difference)
+\newcommand{\m}{\ensuremath{-}}               % minus sign in tables
+
+\algrenewcommand\algorithmicrequire{\textbf{Input:}}
+\makeatletter
+\def\theHALG@line{\thealgorithm.\arabic{ALG@line}}
+\makeatother
+
+\setlist[enumerate]{topsep=4pt,itemsep=2pt}
+\setlist[itemize]{topsep=4pt,itemsep=2pt}
+
+\begin{document}
+
+% =====================================================================
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\centering
+\vspace*{0.9cm}
+{\large Technion -- Israel Institute of Technology\par}
+\vspace{2pt}
+Faculty of Computer Science \quad$\cdot$\quad Course 236502 -- Artificial Intelligence Project\par
+\vspace{1.55cm}
+{\LARGE\bfseries Adaptive Poker Agent:\par}
+\vspace{0.35cm}
+{\Large Opponent Modeling, Monte Carlo Estimation, and Expectimax\\
+Decision-Making in Heads-Up Texas Hold'em\par}
+\vspace{0.9cm}
+\begin{tabular}{c@{\qquad}c}
+{\large Hany Saada} & {\large Mohammad Zahalka}\\[1pt]
+213932908 & 214498735
+\end{tabular}\par
+\vspace{0.3cm}
+Final Project Report \quad$\cdot$\quad Spring 2026\par
+\vspace{0.9cm}
+\begin{minipage}{\dimexpr\textwidth-36pt\relax}
+\small\noindent
+\textbf{Abstract.} In poker, a player cannot see the opponent's cards, so the best decision depends on
+how that opponent usually plays. We asked whether an agent that learns its opponent's behaviour can beat
+agents that use fixed assumptions about the opponent. We built a heads-up limit Texas Hold'em system with
+four agents. All four estimate the opponent's possible hands with Bayes' rule and estimate their chance of
+winning with Monte Carlo simulation. All four use the same search engine to evaluate possible actions up to
+the end of the current betting round: three agents use Expectimax, while the worst-case agent uses Minimax.
+They differ in how they predict the opponent: the worst-case agent assumes the worst reply (minimax), the
+generic agent uses a fixed default model, the adaptive agent learns a model from observed hands, and the
+reference agent is given the opponent's true strategy. The adaptive agent learns a table of action
+probabilities for each hand-strength group and situation. It learns both from hands where the cards are
+shown and from hands that end with a fold. We tested the agents against four simulated opponents (Nit, TAG,
+Calling Station, LAG), with an experimental plan fixed in advance, 1,000 test deals, 10 learning runs and
+bootstrap confidence intervals. The agent learned every opponent's behaviour reliably. For example, its
+model error against the Calling Station fell from 0.19 to 0.035. Predicting the opponent's replies with
+Expectimax, even with the untuned default model, beat the worst-case agent by 0.33--1.15 chips per hand
+(0.54--1.18 for the learning agent). The extra gain from learning, however, was small. In the main
+experiment it was significant only against the Calling Station (+0.20 chips/hand), and a second,
+independent experiment did not repeat it (+0.01). In an exploratory analysis that combines both test sets
+(not planned in advance), the gain is +0.11 [+0.01, +0.20] for the Calling Station, a small and borderline
+result, and not significant against the others. One reason is that even the agent with the opponent's true
+strategy gained only 0.09--0.22 chips/hand over the generic agent in the main experiment (0.00--0.16 with
+both test sets combined). Additional experiments show that learning from folded hands is essential, that
+the default model is worth 0.2--0.6 chips/hand, and that a test with a known answer revealed an error in
+how probabilities were counted, which we then fixed. Our conclusion is that learning an accurate opponent
+model can help the agent make better decisions, but it does not always lead to higher winnings.
+\end{minipage}
+\end{titlepage}
+\hypersetup{pageanchor=true}
+
+% =====================================================================
+\tableofcontents
+\newpage
+
+% =====================================================================
+\section{Introduction}\label{sec:intro}
+
+Poker is a game of hidden information. The agent never sees the opponent's cards until showdown (if at
+all), and it does not know the cards still to come. Classical game search, as used in chess, assumes that
+both players see the whole game. In poker this is not true, so the agent must work with probabilities: a
+probability distribution over the opponent's possible hands (called a \emph{range}) and over the cards that
+will be dealt~\cite{billings2002}.
+
+Besides the cards the agent can see (its own and the board) and the cards shown at showdowns, the main clue
+about the opponent's cards is how the opponent bets, and the meaning of a bet depends on the opponent's
+style. A raise from a cautious player who rarely raises means something very different from a raise by a
+player who raises all the time. A model of the opponent's behaviour is therefore needed to read its actions
+correctly.
+
+Heads-up limit Hold'em has been essentially solved in the game-theoretic sense~\cite{bowling2015}. An
+equilibrium strategy guarantees at least the game's equilibrium value against any opponent, but it does not
+try to take advantage of an opponent's mistakes. Against a fixed opponent with predictable habits, the
+strategy that wins the most is a \emph{best response} to that opponent's real behaviour. To play it, the
+agent has to know or learn that behaviour~\cite{billings2006,southey2005}.
+
+An \emph{opponent model} predicts the opponent's action from its hand and the current situation. With such
+a model, the agent can (1)~estimate the opponent's range from the actions it has taken, and (2)~predict how
+the opponent will respond to each of the agent's own actions. Adaptive behaviour, such as bluffing more
+against a player who folds often, then follows from expected-value calculations. Nothing has to be
+hand-coded. It is not obvious, however, how much this is worth in practice. Learning takes data, the data
+are incomplete because folded hands are never shown, and the decision procedure that uses the model is
+itself approximate.
+
+\paragraph{Research questions.} Our proposal asked one main question: can an agent that models its
+opponent's behaviour beat an agent that ignores it? We split it into two questions:
+\begin{description}[leftmargin=\parindent,labelindent=0pt,topsep=2pt,itemsep=0pt]
+\item[Question A (Experiment 1).] After 1,000 observed hands, does the adaptive agent get better results
+than non-adaptive agents? We compare it with a worst-case (minimax) agent and with an Expectimax agent that
+uses a generic opponent model.
+\item[Question B (Experiment 2).] As the agent observes more hands of one opponent, does it get better at
+playing against that opponent?
+\end{description}
+Our hypothesis (H1) was the order \emph{reference $\geq$ adaptive $>$ generic $>$ worst-case}. Before the
+final runs, we wrote the success criteria into the fixed configuration file. Question~A is answered ``yes''
+for an opponent if the 95\% confidence intervals of adaptive $-$ generic and of adaptive $-$ worst-case are
+both entirely above zero. Question~B is answered ``yes'' if the 95\% interval of (chips/hand after 1,000
+hands) $-$ (chips/hand after 0 hands) is entirely above zero. We chose the Calling Station in advance as the
+main (headline) opponent, because the generic model expects it to fold much more often than it really does.
+
+\paragraph{Contributions.}
+\begin{enumerate}
+\item A complete heads-up limit Hold'em system, written from scratch in Python and NumPy. It includes a fast
+hand evaluator, a game engine that hides the opponent's cards by design, hand-strength buckets, four
+simulated opponents, Bayesian hand reading, Monte Carlo estimation and Expectimax search. We checked it
+against an external poker library, and it has 120 unit tests.
+\item An opponent-modeling agent that learns from hands with and without a showdown. It uses the same
+decision engine as three comparison agents, so differences in results come from the opponent model (and,
+for the worst-case agent, from its search rule).
+\item A careful evaluation: the plan was fixed in advance, the configuration was locked before the final
+runs, the same deals were used for all agents with seats swapped, there were 10 learning runs, and we
+repeated the whole experiment with new seeds: the learning measurements replicated, the chip gains did not.
+\item Eleven additional experiments that test each design choice. One of them, a test with a known answer,
+revealed an error in how some probabilities were counted. We found the cause and fixed it.
+\item A clear finding: learning the opponent's strategy works reliably, but it improves the chips won only
+by a small amount. We analyse why.
+\end{enumerate}
+\Cref{sec:background} gives the background, \Cref{sec:arch,sec:alg} describe the system and its
+algorithms, \Cref{sec:method} explains how we ran the experiments, \Cref{sec:main,sec:additional} present
+the results, \Cref{sec:discussion} discusses them and their limitations, and \Cref{sec:conclusion}
+concludes.
+
+% =====================================================================
+\section{Background and Related Work}\label{sec:background}
+
+\paragraph{Heads-up limit Hold'em.} Each of two players receives two private \emph{hole cards}. Five shared
+community cards (the \emph{board}) are revealed over four betting rounds: pre-flop (no board cards), flop
+(three cards), turn (one more) and river (the last one). At showdown, the best five-card hand made from a
+player's two cards and the board wins. On each turn a player may \emph{fold}, \emph{check/call} or
+\emph{bet/raise}. In \emph{limit} poker every bet has a fixed size and the number of raises per round is
+limited. So there are only three actions, $\{\aF,\aC,\aR\}$, and the tree of possible betting sequences
+stays small. There are $\binom{52}{2}=1{,}326$ possible pairs of opponent hole cards.
+
+\paragraph{Minimax and Expectimax.} Minimax assumes that the opponent always chooses the reply that is
+worst for us~\cite{russell2020}. This is a good assumption against a perfect opponent, but it is too
+pessimistic against a predictable one. In our worst-case agent, the search considers the most harmful
+possible opponent response at each opponent decision. This can make the agent too cautious, especially
+when the opponent is likely to fold. Expectimax replaces the minimum with an average over the opponent's
+replies, weighted by a model of how likely each reply is: $V(s)=\sum_r P(r\mid s)\,V(s\cdot r)$. Choosing
+the action with the highest expected value is the best response if the model is correct, and it can be a
+poor choice if the model is wrong. The program Vexbot combined this kind of search with an opponent model
+that it learned during play~\cite{billings2006}. Carmel and Markovitch~\cite{carmel1996} studied opponent
+models inside game-tree search.
+
+\paragraph{Monte Carlo estimation.} Monte Carlo estimates an expected value by averaging random samples.
+Its error shrinks like $1/\sqrt{n}$ for $n$ samples. For a win/tie/loss outcome (1, $\frac12$ or 0) the
+standard error is at most $0.5/\sqrt{n}$, so 1,000 samples give an error of at most about 0.016. Poker
+programs have used simulation to estimate winning chances since Loki and
+Poki~\cite{billings1999,billings2002}.
+
+\paragraph{Bayesian hand reading and opponent modeling.} If we have a model $P(a\mid h,\text{situation})$
+of how likely the opponent is to take action $a$ with hand $h$, Bayes' rule gives the probability of each
+hand after the actions $a_{1:t}$: $b_t(h)\propto P(h)\prod_\tau P(a_\tau\mid h,\text{situation}_\tau)$.
+This is the opponent's \emph{range}. Poki used this idea to re-weight the opponent's possible
+hands~\cite{billings2002}. Vexbot learned the opponent's action frequencies and showdown hands during
+play~\cite{billings2006}. Southey et al.~\cite{southey2005} used a full Bayesian model of the opponent's
+strategy that also uses hands with no showdown. They point out an important problem: when a hand ends with
+a fold, the cards are never shown, and ignoring these hands gives a biased estimate. Hoehn et
+al.~\cite{hoehn2005} found, in a small poker game, that learning gets close to the true values within a few
+hundred hands, and that a weak prior (2 imaginary observations) adapts much faster than a strong one (20).
+
+\paragraph{Dirichlet prior.} Suppose the actions in one situation follow unknown probabilities. With a
+Dirichlet prior that has mean $\pi$ and strength $\alpha$, the estimate after observing counts $n_a$ (with
+total $N$) is $(\alpha\pi_a+n_a)/(\alpha+N)$. The prior acts like $\alpha$ imaginary observations. With no
+data the estimate equals the prior, and as data arrive it moves toward the observed frequencies.
+
+\paragraph{Hand-strength buckets.} We cannot learn separate behaviour for each of the 1,326 hands on every
+board from a few hundred hands. A standard solution is to group hands by strength into a few
+\emph{buckets}, so that observations are shared inside a group~\cite{billings2003,billings2006}. More
+buckets give more detail but less data per bucket.
+
+\paragraph{Our project in context.} Our design is similar to Vexbot: Expectimax search with a learned model
+at the opponent's turns. In our version, the model is defined over hand-strength buckets and three simple
+situation features. Hand reading uses Bayes' rule over all 1,326 hands with the same model, and the search
+values its leaves by Monte Carlo against a separate range for each opponent response. The agent responds
+to a single best estimate of the opponent, not to a full Bayesian distribution over strategies as in
+Southey et al.~\cite{southey2005}. Computing equilibrium strategies, for example with counterfactual regret
+minimisation~\cite{zinkevich2008}, was outside our scope. Our goal was not to build the strongest possible
+player. It was to measure, in a controlled way, what opponent modeling adds to a fixed decision engine.
+
+% =====================================================================
+\section{System Architecture}\label{sec:arch}
+
+The system is a Python 3.12 package that uses only NumPy (and Matplotlib for plots). We wrote all
+algorithms ourselves, including the hand evaluator. External poker libraries were used only to check
+correctness.
+
+\Cref{fig:arch} shows how the parts work together. One decision has four steps:
+\begin{enumerate}
+\item \textbf{What the agent sees.} The agent receives its own cards and the public information (board and
+betting history). It never receives the opponent's cards.
+\item \textbf{Estimating probabilities.} Using its opponent model, the agent estimates the opponent's range
+from the opponent's actions so far.
+\item \textbf{Choosing an action.} An Expectimax search looks at the rest of the betting round. The
+opponent model predicts the opponent's replies, and Monte Carlo estimates the agent's chance of winning at
+the end of the round. The agent plays the action with the highest expected value.
+\item \textbf{Learning afterwards.} After each \emph{learning} hand, the opponent's actions (and its cards,
+if they were shown) are used to update the learned model.
+\end{enumerate}
+The opponent model is the only part that changes from hand to hand. It is also the main difference between
+the four agents. The worst-case agent additionally uses a different rule at the opponent's turns (minimum
+instead of average).
+
+\begin{figure}[t]
+\centering
+\makebox[\textwidth][c]{\includegraphics{figures_clean/fig1_architecture.pdf}}
+\caption{System architecture. Solid arrows show the steps of one decision and the flow of the game. Dashed
+arrows show where the opponent model and the buckets are used (buckets are also used by hand reading and
+the search; those arrows are left out). Green arrows show the learning step after each learning hand; it
+is switched off during evaluation. The agents differ in the orange box, and the worst-case agent also takes
+a minimum instead of an average at opponent nodes.}
+\label{fig:arch}
+\end{figure}
+
+\subsection{Game environment}\label{sec:env}
+
+We fixed the game rules before any experiment: blinds of 1 and 2 chips, one raise size of 2 chips on every
+street, and at most four raises per betting round (pre-flop, the big blind counts as the first). Stacks
+never run out, and every hand starts from fresh stacks, so each hand gives a separate, comparable result.
+
+The game engine is written as pure functions over states that cannot be changed. This lets the search copy
+a state and try actions freely. When a betting round ends, the engine marks it as finished without dealing
+the next card, so the search can stop exactly at the end of the round. The legal actions are check or bet
+when nothing is owed, fold, call or raise when facing a bet, and only fold or call when the raise limit has
+been reached.
+
+Agents only ever receive a \texttt{PlayerView}: their own cards plus the public state. The opponent's cards
+are therefore unavailable to the decision code by design. A unit test also checks that none of the agent's
+modules imports the module that holds the opponents' true strategies. Our hand evaluator scores many hands
+at once with NumPy, about 2.3 million seven-card hands per second. We checked it in three ways. Its counts
+of every hand type over all 2,598,960 five-card hands are exactly correct. It gave the same result as the
+\texttt{pokerkit} library on 20,000 random comparisons. Our game engine also matched \texttt{pokerkit}'s
+fixed-limit engine on 3,000 random hands.
+
+\paragraph{Situations.} The opponent model looks at a \emph{situation} index computed from public
+information:
+\begin{equation}\label{eq:situation}
+\sigma(s)=\begin{cases}0 & \text{nobody has bet,}\\[2pt] 1+2\,e(s)+\rho(s) & \text{facing a bet,}\end{cases}
+\quad e(s)=\ind[\text{raises this round}\geq 2],\ \ \rho(s)=\ind[\text{river}].
+\end{equation}
+This gives five situations: ``nobody has bet'', and ``facing a bet'' split by whether there was already a
+raise this round ($e$) and whether it is the river ($\rho$). A separate flag $\kappa(s)$ marks that the
+raise limit has been reached. The big blind counts as the first raise pre-flop, so the big blind facing a
+small-blind raise is already in an ``earlier raise'' situation ($\sigma=3$ or 4). About a quarter to a third
+of all observed opponent decisions are in $\sigma=3$.
+
+\subsection{Hand-strength buckets}\label{sec:buckets}
+
+To measure a hand's strength on a given street, we compute its equity: its chance of beating a random
+opponent hand, with the remaining board cards dealt at random. We compute this for all 1,326 hands at once.
+On the river and turn it is exact. On the flop we average over 60 possible turn and river cards, chosen
+with a seed based on the board so that the result is always the same. Pre-flop we use a table computed once
+in advance. The bucket limits are the strength quantiles of each street. With $B=5$ buckets, Very Weak
+(VW), Weak (W), Medium (M), Strong (S) and Very Strong (VS) each contain about 20\% of hands. Formally, if
+$\mathrm{str}_s(h)$ is the strength of $h$ on street $s$ and $Q_s$ is the strength quantile function on
+street $s$,
+\begin{equation}\label{eq:bucket}
+k_B(h)=\max\Bigl\{\,j\leq B:\ \mathrm{str}_s(h)\geq Q_s\Bigl(\frac{j-1}{B}\Bigr)\Bigr\}.
+\end{equation}
+Buckets depend only on the cards, never on what the agent has learned, so they do not change during
+learning. We store a fine grid of quantiles, so any number of buckets can be used without recalibration
+(\cref{sec:search}).
+
+\begin{table}[t]
+\caption{$\Pdef$ and $\Ptrue$ when facing a bet ($\sigma=1$; fold/call/raise in \%) and the chance of
+betting when nobody has bet ($\sigma=0$). All values come from the project code. The Calling Station folds
+much less than $\Pdef$ expects; the Nit folds much more.}
+\label{tab:models}
+\centering\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}l ccccc ccccc@{}}
+\toprule
+& \multicolumn{5}{c}{Facing a bet: F/C/R (\%)} & \multicolumn{5}{c}{Nobody bet: bet (\%)}\\
+\cmidrule(lr){2-6}\cmidrule(l){7-11}
+Model & VW & W & M & S & VS & VW & W & M & S & VS\\
+\midrule
+$\Pdef$         & 65/31/4  & 45/49/6  & 20/68/12 & 5/62/33  & 1/44/55 & 20 & 15 & 30 & 60 & 75\\
+Nit             & 90/9/1   & 70/29/1  & 35/62/3  & 10/76/14 & 1/69/30 & 3  & 3  & 10 & 30 & 50\\
+TAG             & 90/8/2   & 70/26/4  & 35/52/13 & 10/45/45 & 1/30/69 & 21 & 15 & 40 & 75 & 90\\
+Calling Station & 50/48/2  & 30/68/2  & 10/86/5  & 2/83/15  & 1/69/30 & 5  & 5  & 10 & 30 & 50\\
+LAG             & 50/38/12 & 30/60/10 & 10/72/18 & 2/49/49  & 1/30/69 & 35 & 25 & 40 & 75 & 90\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Opponent models and simulated opponents}\label{sec:models}
+
+Each opponent model is a table $\theta\in\mathbb{R}^{5\times B\times 3}$. For each situation $\sigma$ and
+bucket $k$ it gives the probabilities of fold, call and raise (illegal actions get probability 0). Three
+models play separate roles:
+\begin{description}[leftmargin=\parindent,labelindent=0pt,topsep=2pt]
+\item[{\boldmath$\Ptrue$}] is the hidden strategy that a simulated opponent uses to choose its actions. Only
+the simulator, the reference agent and the measurement code can see it.
+\item[{\boldmath$\Pdef$}] is a generic model of ``any opponent''. It was written once from the design
+document and never tuned on test opponents. It contains one piece of poker knowledge: \emph{stronger hands
+fold less and bet and raise more}. $\Pdef$ does not depend on the size of the bet, because limit poker has
+one bet size; it also ignores the pot size, except that the river is a separate situation.
+\item[{\boldmath$\Plearn$}] is the adaptive agent's estimate of the opponent's $\Ptrue$. It starts equal to
+$\Pdef$ and changes only through observed learning hands.
+\end{description}
+The simulated opponents choose actions randomly from their table, so the agent has to estimate
+probabilities rather than discover a fixed rule. Each opponent is built from two style numbers: $x$ (tight
+to loose) and $y$ (passive to aggressive). For each bucket $k$ they set the chance of staying in when facing
+a bet, $c(k)$, and the chance of raising when staying in, $r(k)$:
+\begin{equation}\label{eq:style}
+\Ptrue(\aF\mid k)=1-c(k),\qquad \Ptrue(\aC\mid k)=c(k)\bigl(1-r(k)\bigr),\qquad \Ptrue(\aR\mid k)=c(k)\,r(k),
+\end{equation}
+where $c=(1-x)\,c_{\mathrm{tight}}+x\,c_{\mathrm{loose}}$ and $r$ (and the betting chance when nobody has
+bet) are mixed in the same way by $y$. Following the design document, we then adjust some situations (tight
+players bluff less; weak hands fold more after a re-raise and on the river; medium and strong hands raise
+less after a re-raise), and every legal action gets at least 1\% probability. The four test opponents are
+the corners of this style square: Nit $(0,0)$, TAG $(0,1)$, Calling Station $(1,0)$ and LAG $(1,1)$. Four
+separate development opponents, at $(x,y)\in\{0.25,0.75\}^2$, were used for all tuning. \Cref{tab:models}
+shows the resulting tables.
+
+\subsection{Engineering decisions and changes from the design}\label{sec:changes}
+
+All four agents are one class with two settings: the model and the rule at opponent nodes. This guarantees
+that they share the same hand reading, search and Monte Carlo code. Ranges, probabilities and buckets are
+NumPy operations over all 1,326 hands, which made the full four-street game fast enough (about 0.02--0.05\,s
+per hand). Every random number comes from a seed built from the seed root, the type of data (learning,
+development or test) and an identifier. When we re-ran the 40 main learning runs, every result was
+identical, bit for bit.
+
+The implementation differs from the proposal in a few documented ways. None of these changes was made after
+seeing test results, except C1 (\cref{sec:validation}), which we added after the E7 result. We ran all four
+opponents with 10 runs each (the proposal promised only the Calling Station). Each test point uses 1,000
+deals played from both seats, a number chosen in the development phase. The final search stops at the end
+of the current round, so it has no chance nodes; deeper and shallower versions were tested separately (E5).
+The worst-case agent reads hands with $\Pdef$. Decisions at the raise limit were counted as the design said,
+which later turned out to cause an error (\cref{sec:validation}). Finally, we made the number of buckets a
+parameter and added our own rule for adapting $\Pdef$ and $\Ptrue$ to other bucket counts. Two points were
+our own reading of the design: the E8 opponent switches from Nit to LAG (the design says ``tight, then
+aggressive''), and at the raise limit we applied the design's ``raise removed'' rule to counting
+observations as well as to prediction (\cref{sec:validation}). Besides the design's planned experiments
+(E3--E8), we added L1 and L2 (suggested by the lecturer), S1, S2 and C1.
+
+\paragraph{Response to the proposal feedback.} The lecturer made five comments on the proposal. Whether the
+opponents are fixed: they are (\cref{sec:models}), and E8 tests one that changes style
+(\cref{sec:robustness}). The number of buckets: L1 (\cref{sec:search}). Hard versus soft updates: L2
+(\cref{sec:mechanisms}). Whether $\Pdef$ depends on the bet size: it does not (\cref{sec:models}). Hand
+strength as further information: \cref{sec:intro,sec:buckets}.
+
+% =====================================================================
+\section{Algorithms and Mathematical Foundations}\label{sec:alg}
+
+\paragraph{Notation.} $A=\{\aF,\aC,\aR\}$ are the actions (fold, check/call, bet/raise). $h$ is a possible
+opponent hand, and $k_{B_t}(h)$ is its bucket on the board $B_t$ visible at decision $t$.
+$\theta_{\sigma,k}$ is the row of a model for situation $\sigma$ and bucket $k$. We write $\pi=\Pdef$,
+$\theta^\star=\Ptrue$ and $\hat\theta=\Plearn$. $b(h)$ is the agent's probability that the opponent holds
+$h$ (its range). $q$ is equity: the chance of winning plus half the chance of a tie.
+
+\subsection{The learned opponent model}\label{sec:learned}
+
+\paragraph{Combining the prior with data.} $\Plearn$ keeps counts $n_{\sigma,k,a}$ of observed actions
+(counts can be fractions, see below). It combines them with $\Pdef$ as a Dirichlet prior of strength
+$\alpha$:
+\begin{equation}\label{eq:dirichlet}
+\hat\theta_{\sigma,k,a}=\frac{\alpha\,\pi_{\sigma,k,a}+n_{\sigma,k,a}}{\alpha+N_{\sigma,k}},
+\end{equation}
+where $N_{\sigma,k}$ is the total count in the row. This formula is always defined, and a row with no data
+($N_{\sigma,k}=0$) is exactly $\Pdef$. When the row has observations ($N_{\sigma,k}>0$), it can be read as a
+weighted average of what we observed and what the default model says:
+\[
+\hat\theta_{\sigma,k,a}=w\,\frac{n_{\sigma,k,a}}{N_{\sigma,k}}+(1-w)\,\pi_{\sigma,k,a},\qquad
+w=\frac{N_{\sigma,k}}{\alpha+N_{\sigma,k}}.
+\]
+The weight $w$ of the data grows as more observations arrive. With our final value $\alpha=20$, a row needs
+20 observations before the data and the prior have equal weight. For example, the Medium-hand row when
+facing a bet is $(0.20,0.68,0.12)$ under $\Pdef$; after observing fold, call and raise counts of $(1,6,3)$ it
+becomes $(0.17,0.65,0.18)$.
+
+When the raise limit has been reached, raising is impossible, so the model removes the raise probability
+and rescales the other two: $\theta^{\mathrm{cap}}_a=\theta_a\,\ind[a\neq\aR]/(\theta_\aF+\theta_\aC)$. This
+uses the ``earlier raise'' rows.
+
+\begin{algorithm}[t]
+\caption{Learning update after one learning hand}\label{alg:update}
+\begin{algorithmic}[1]
+\Require model $(\pi,\alpha,n)$; opponent decisions $(\sigma_t,a_t,B_t)_{t=1}^{T}$; opponent cards $h^\star$
+or \textsc{none}
+\State $\mathcal{O}\gets[\,]$ \Comment{computed with the pre-hand model}
+\If{$h^\star\neq\textsc{none}$}
+  \State \textbf{for} $t=1..T$ \textbf{do} append $(\sigma_t,\ e_{k_{B_t}(h^\star)},\ a_t)$
+  \Comment{hard: one-hot}
+\Else
+  \State $b_{\mathrm{end}}\gets\Call{ReadRange}{\hat\theta,\text{all opponent actions}}$
+  \State \textbf{for} $t=1..T$ \textbf{do} append $(\sigma_t,\ \omega_t,\ a_t)$ with $\omega_t=$ bucket
+  mass of $b_{\mathrm{end}}$ on board $B_t$ \Comment{soft}
+\EndIf
+\State \textbf{for} $(\sigma,\omega,a)\in\mathcal{O}$ \textbf{do} $n_{\sigma,\cdot,a}\gets
+n_{\sigma,\cdot,a}+\omega$
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{Hard and soft updates.} Each opponent decision adds one observation to the row of its own
+situation. The question is which bucket it belongs to.
+\begin{itemize}
+\item \textbf{Hard update (cards shown at showdown).} We know the opponent's real bucket at each decision,
+so we add 1 to that bucket: $n_{\sigma_t,k_{B_t}(h^\star),a_t}\mathrel{+}=1$, where $h^\star$ is the
+opponent's hand.
+\item \textbf{Soft update (cards never shown).} If the hand ended with a fold, we never see the cards.
+Instead of ignoring the hand, we split the observation over the buckets according to how likely each bucket
+is, given everything the opponent did in the hand:
+\begin{equation}\label{eq:soft}
+n_{\sigma_t,k,a_t}\mathrel{+}=\omega_{t,k},\qquad
+\omega_{t,k}=\sum_h b_{\mathrm{end}}(h)\,\ind\bigl[k_{B_t}(h)=k\bigr],\qquad
+\textstyle\sum_k\omega_{t,k}=1.
+\end{equation}
+Here $b_{\mathrm{end}}$ is the opponent's range at the end of the hand (\cref{eq:bayes}), computed with the
+model as it was \emph{before} this hand. The weight $\omega_{t,k}$ is simply the total probability of the
+hands in bucket $k$.
+\end{itemize}
+We use the end-of-hand range for every decision in the hand, because a later action (for example, a fold on
+the turn) also tells us something about the hand that took the earlier actions. Both update types add
+exactly one observation per decision. All observations of a hand are computed first and added afterwards,
+so a hand never affects its own weights. Evaluation always uses frozen copies of the model that do not
+learn. Since a player who folds never shows its cards, \emph{fold probabilities can only be learned through
+soft updates}. This turns out to be very important (\cref{sec:mechanisms}). \Cref{alg:update} summarises
+the update.
+
+\subsection{Bayesian hand-range inference}\label{sec:bayes}
+
+The agent's range starts uniform over all hands that do not contain known cards $K$ (its own cards and the
+board). After each opponent action, it is updated with Bayes' rule, using the opponent model as the
+likelihood:
+\begin{equation}\label{eq:bayes}
+b_0(h)\propto\ind[h\cap K=\emptyset],\qquad
+b_t(h)\propto b_{t-1}(h)\,\theta^{(\kappa_t)}_{\sigma_t,\,k_{B_t}(h),\,a_t}\,\ind[h\cap B_t=\emptyset].
+\end{equation}
+In words: each hand's probability is multiplied by how likely the opponent would be to take the observed
+action with that hand, and the result is normalised. Hands that clash with new board cards get probability
+0. Each action is judged with the buckets of the board that was visible when it was taken. The range is
+rebuilt from the betting history at every decision, which takes only a few vector multiplications.
+
+The model decides how much an action tells us. Under $\Pdef$, a raise when facing a bet is $0.55/0.04\approx
+14$ times more likely from a Very Strong hand than from a Very Weak hand. Under the Nit's true table this
+ratio is 30, and under the LAG's it is about 6. So a wrong model gives a range that is too strong or too
+weak, and a model in which all buckets act the same makes every action uninformative (tested in E6).
+
+\subsection{Monte Carlo equity}\label{sec:mc}
+
+At the end of the search the agent needs its equity $q$ against the opponent's range:
+$q=\mathbb{E}\bigl[\ind[\text{win}]+\frac12\ind[\text{tie}]\bigr]$, averaged over the opponent's possible
+hands and the cards still to come. Before the river, we draw $n$ opponent hands from the range, deal the
+rest of the board at random for each, and compare the hands. This estimate is unbiased, and its standard
+error is at most $0.5/\sqrt{n}$. With our value $n=1{,}000$, the measured average error was 0.009. On the
+river no cards are left to deal, so we compute $q$ exactly over all possible opponent hands. In evaluation,
+the random seed is reset for each deal, so all agents get the same random numbers.
+
+\subsection{Expectimax with branch-specific ranges}\label{sec:expectimax}
+
+The search looks at the rest of the current betting round. It measures the value of each action as the
+change in our chips compared with the current decision. $\Delta(s)$ is the number of chips we have added
+since the current decision, and $\pot(s)$ is the pot:
+\begin{equation}\label{eq:value}
+V(s)=\begin{cases}
+-\Delta(s) & \text{we folded,}\\
+\pot(s)-\Delta(s) & \text{the opponent folded,}\\
+q(b_s)\,\pot(s)-\Delta(s) & \text{the round ended (leaf),}\\
+\max_a V(s\cdot a) & \text{our turn,}\\
+\sum_r P(r)\,V(s\cdot r;\,b_r)\ \text{or}\ \min_r V(s\cdot r;\,b_r) & \text{opponent's turn (Expectimax\,/\,worst case).}
+\end{cases}
+\end{equation}
+At the opponent's turn, we calculate the probability of each response by considering all of the opponent's
+possible hands. The subtree after response $r$ is then searched with the range updated for that response:
+\begin{equation}\label{eq:branch}
+P(r)=\sum_h b(h)\,\theta^{(\kappa)}_{\sigma,k(h),r},\qquad
+b_r(h)=\frac{b(h)\,\theta^{(\kappa)}_{\sigma,k(h),r}}{P(r)}.
+\end{equation}
+We call $b_r$ a \emph{branch-specific range}. It matters because an opponent who calls or raises usually
+holds a stronger hand than before. If we used the old range after a call, we would overestimate our chance
+of winning. At a leaf, the search treats the end of the round as if the hand went straight to showdown.
+\emph{Betting on later streets is not searched.} This is the main simplification of our design, and we test
+it in E5. Because of the raise limit, the tree is small: a few opponent nodes and about ten leaves, each
+needing one Monte Carlo estimate. If two actions have equal value, the agent chooses the more passive one.
+\Cref{alg:decide} shows the procedure.
+
+\paragraph{Worked example.} \Cref{fig:tree} shows the worked example from our design document. A unit test
+checks these values exactly. We hold A$\spadesuit$K$\diamondsuit$ on a K$\heartsuit$8$\clubsuit$3$\diamondsuit$
+flop, and the opponent has bet, so the pot is 20 (the example uses a raise size of 8 and a limit of 3
+raises, and gives the equities directly). Calling is worth $0.52\cdot 28-8=+6.56$ chips. Raising is worth
+$+8.12$: in 45\% of cases the model predicts a fold and we win the pot at once, while after a call our
+equity drops to 0.38 because the calling range is stronger. If we wrongly kept the original equity of 0.52
+after a call, raising would look worth more than $+10.5$. The worst-case agent can never count on the
+opponent folding, so it misses exactly the reason why raising is best here.
+
+\begin{algorithm}[t]
+\caption{Decision by depth-limited Expectimax with branch ranges}\label{alg:decide}
+\begin{algorithmic}[1]
+\Function{Decide}{$\theta$, mode, cards, $s$}
+  \State $b\gets\Call{ReadRange}{\theta,\text{history}}$ \Comment{\cref{eq:bayes}}
+  \State \Return $\arg\max_a\Call{Value}{s\cdot a,b}$
+\EndFunction
+\Function{Value}{$s,b$}
+  \State \textbf{if} someone folded \textbf{then return} $-\Delta(s)$ or $\pot(s)-\Delta(s)$
+  \State \textbf{if} round over \textbf{then return} $\Call{Equity}{\text{cards},\text{board},b}\cdot\pot(s)-\Delta(s)$
+  \State \textbf{if} our turn \textbf{then return} $\max_a\Call{Value}{s\cdot a,b}$
+  \State \textbf{for} each legal response $r$ \textbf{do} compute $P(r)$, $b_r$ (\cref{eq:branch});
+  $v_r\gets\Call{Value}{s\cdot r,b_r}$
+  \State \Return $\min_r v_r$ if mode $=$ minimax, else $\sum_r P(r)\,v_r$
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+\begin{figure}[t]
+\centering
+\makebox[\textwidth][c]{\includegraphics{figures_clean/fig2_expectimax_tree.pdf}}
+\caption{Expectimax over the rest of the betting round, using the worked example from our design document
+(raise size 8, cap 3, equities given). Triangles are our decisions (we take the maximum). The circle is an
+opponent decision (we average using the model's $P(r)$). Boxes show values relative to the root. Each
+opponent response has its own range $b_r$, so our equity after a call (0.38) is lower than at the root
+(0.52).}
+\label{fig:tree}
+\end{figure}
+
+\subsection{The four agents and how we measure learning}\label{sec:agents}
+
+All four agents use the same hand reading, branch ranges, Monte Carlo and search depth:
+\begin{itemize}
+\item \textbf{Worst-case (minimax)} reads hands with $\Pdef$ and takes the minimum at opponent nodes.
+\item \textbf{Generic} uses $\Pdef$ and averages over the opponent's replies.
+\item \textbf{Adaptive} uses $\Plearn$ (which starts as $\Pdef$) and learns during learning hands only.
+\item \textbf{Reference} uses the opponent's true strategy $\Ptrue$.
+\end{itemize}
+Two facts help to read the results. First, before seeing any hand the adaptive agent \emph{is} the generic
+agent. With the same random numbers, its results at 0 hands are identical to the generic agent's, deal by
+deal; we checked this for all 40 main runs. So every later difference is caused by learning. Second, the
+reference agent is a useful benchmark: it shows what our decision engine achieves with a perfect opponent
+model. It is not a strict upper bound on winnings, because the engine itself is approximate.
+
+\paragraph{Measuring the model.} \emph{Model error} is the distance between the learned and the true model
+in each row (total-variation distance), averaged with weights that reflect how often the agent observed
+each row:
+\begin{equation}\label{eq:dtv}
+\dTV(\hat\theta,\theta^\star)=\frac{\sum_{\sigma,k}N_{\sigma,k}\,\frac12\,\|\hat\theta_{\sigma,k}-\theta^\star_{\sigma,k}\|_1}{\sum_{\sigma,k}N_{\sigma,k}}.
+\end{equation}
+A value of 0 means the learned model matches the truth in the situations that occur. At 0 hands no row has
+been observed, so we use a plain average over the 25 rows. \emph{Decision agreement} is how often the agent
+chooses the same action as the reference agent would in the same situation (first 100 test deals).
+\emph{Type identification} labels the opponent as tight or loose, and passive or aggressive, every 10
+learning hands. It uses two standard statistics (how often the opponent puts money in pre-flop, and its
+ratio of bets and raises to calls), compared with the values of a $\Pdef$ player. These labels are only for
+analysis; the agent does not use them.
+
+% =====================================================================
+\section{Experimental Methodology}\label{sec:method}
+
+\paragraph{Main principle.} All tuning was done on the development opponents and development deals. Then
+we locked the configuration, and every experiment on the test opponents is reported, whatever the result.
+
+\paragraph{Fair comparisons.} Random numbers for learning, development and testing come from three separate
+seed families that never overlap. For each test opponent we fixed 1,000 test deals (all cards decided in
+advance). Each deal is played twice, with the cards and positions swapped, and the deal's result is the
+average of the two games. This cancels most of the card luck, because each agent plays both sides of every
+deal. During evaluation, the opponent's random choices and the agent's Monte Carlo are also re-seeded for
+each deal. So all agents, and all test points, face exactly the same cards and the same random numbers for
+the opponent's choices (its actions can still differ when the agents' actions differ), and we can compare
+them deal by deal (a \emph{paired} comparison). Before the final runs we also checked that each opponent
+plays as intended: in 10,000 hands against the generic agent, all four fell into the expected tight/loose
+and passive/aggressive group.
+
+\paragraph{Development phase.} We chose three settings on the development opponents. Monte Carlo samples
+and $\alpha$ had rules written down before running; the number of test deals was raised from the planned
+500 to 1,000 after seeing the development confidence-interval widths (development data only). \emph{Monte
+Carlo samples}: the smallest of $\{200,500,1000\}$ whose decisions agree with 3,000-sample decisions in at
+least 95\% of 300 test situations, or the largest if none does. Agreement was 90.7\%, 94.3\% and 93.3\%, so
+we chose 1,000. \emph{Number of test deals}: the generic agent's confidence interval had a half-width of
+about 0.50, 0.37 and 0.27 chips/hand for 250, 500 and 1,000 deals, and we chose 1,000. \emph{Prior strength}
+$\alpha$ from $\{1,5,10,20\}$: we chose the value with the highest average result (and the larger value if
+two were within noise). The averages were 0.953, 1.002, 1.008 and 1.010, so we chose $\alpha=20$. The
+configuration (\cref{tab:config}) is hash-locked and the final scripts refuse to run if it changes; the code
+used for all locked experiments is git tag \texttt{frozen-v1} (C1 later added an option that is off by
+default).
+
+\begin{table}[ht]
+\caption{Frozen configuration used by all final experiments unless an experiment varies one factor.}
+\label{tab:config}
+\centering\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Blinds / raise / cap & 1--2 / 2 / 4 raises & Learning runs $R$ & 10 per opponent\\
+Buckets $B$ / situations & 5 / 5 (25 rows) & Learning hands & 1,000; test every 100\\
+Prior & $\Pdef$, $\alpha=20$ & Evaluation & 1,000 deals $\times$ 2 seats\\
+Monte Carlo samples & 1,000 (exact river) & Agreement sample & first 100 deals\\
+Search depth & end of current round & Bootstrap & 2,000 resamples, 95\%\\
+Learning mode & hard + soft & Seed root & 236502\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Procedures.} In \emph{Experiment 2}, for each opponent and each of the 10 runs, the adaptive
+agent plays 1,000 learning hands. After $0,100,\ldots,1000$ hands we freeze a copy of its model and test the
+copy on the opponent's 1,000 test deals. The original model then continues learning. In \emph{Experiment
+1}, the worst-case, generic and reference agents do not learn, so each is tested once on the same deals.
+The adaptive agent of Experiment~1 is the frozen copy after 1,000 hands from Experiment~2. We measure
+learning with frozen copies on fixed deals, not with the chips won during learning. Chips won during
+learning mix results from different stages of learning, use different cards in each block, and use the
+same hands for learning and for measuring. For completeness, the mean chips won per hand over all 1,000
+learning hands were +0.99 (Calling Station), +1.17 (Nit), +1.41 (TAG) and +1.14 (LAG). These are on the
+learning deals, with one seat per hand, so they are noisier than the test results and not comparable with
+them (per-block values are in \texttt{results/report\_numbers.txt}).
+
+\begin{table}[t]
+\caption{Experiment 1. Top: chips per hand for each agent (95\% CI). The adaptive agent is frozen after
+1,000 learning hands. Bottom: paired differences between agents, how much a perfect model would add over
+the generic agent (reference $-$ generic), and the answer to Question~A according to our criterion.}
+\label{tab:exp1}
+\centering\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Opponent & Worst-case (minimax) & Generic ($\Pdef$) & Adaptive ($\Plearn$) & Reference ($\Ptrue$)\\
+\midrule
+Calling Station & 0.33 [0.23, 0.43] & 0.67 [0.43, 0.94] & 0.87 [0.68, 1.07] & 0.89 [0.70, 1.08]\\
+Nit & 0.22 [0.12, 0.32] & 1.25 [1.03, 1.49] & 1.28 [1.07, 1.50] & 1.35 [1.13, 1.56]\\
+TAG & 0.06 [$-$0.07, 0.19] & 1.21 [0.93, 1.48] & 1.24 [0.94, 1.52] & 1.30 [1.01, 1.60]\\
+LAG & 0.22 [0.06, 0.38] & 1.13 [0.84, 1.41] & 1.17 [0.88, 1.46] & 1.22 [0.95, 1.51]\\
+\bottomrule
+\end{tabular}
+
+\medskip
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Opponent & \makecell{Generic $-$\\worst-case} & \makecell{Adaptive $-$\\worst-case} &
+\makecell{Adaptive $-$\\generic} & \makecell{Adaptive $-$\\reference} & \makecell{Reference $-$\\generic} &
+Q$_{\mathrm{A}}$\\
+\midrule
+Calling Station & \B{+0.33} & \B{+0.54} & \B{+0.20} & \m0.02 & \B{+0.22} & yes\\
+ & \B{[+0.09, +0.59]} & \B{[+0.35, +0.73]} & \B{[+0.07, +0.33]} & [\m0.10, +0.06] & \B{[+0.06, +0.38]} & \\
+\addlinespace[3pt]
+Nit & \B{+1.03} & \B{+1.06} & +0.03 & \m0.07 & +0.10 & no\\
+ & \B{[+0.81, +1.25]} & \B{[+0.85, +1.27]} & [\m0.07, +0.13] & [\m0.15, +0.01] & [\m0.01, +0.22] & \\
+\addlinespace[3pt]
+TAG & \B{+1.15} & \B{+1.18} & +0.03 & \m0.07 & +0.10 & no\\
+ & \B{[+0.91, +1.41]} & \B{[+0.90, +1.47]} & [\m0.12, +0.18] & [\m0.19, +0.06] & [\m0.07, +0.26] & \\
+\addlinespace[3pt]
+LAG & \B{+0.91} & \B{+0.95} & +0.04 & \m0.05 & +0.09 & no\\
+ & \B{[+0.63, +1.21]} & \B{[+0.66, +1.26]} & [\m0.10, +0.18] & [\m0.17, +0.06] & [\m0.05, +0.24] & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Statistics.} Our main measure is the average number of chips won per hand (the big blind is 2
+chips). To estimate uncertainty we use the bootstrap~\cite{efron1993}. We repeatedly (2,000 times) resample
+the test deals and the learning runs with replacement, recompute the average, and take the middle 95\% of
+these averages as the confidence interval. To compare two agents, we resample the \emph{same} deals for both
+agents, so that card luck cancels out in the difference. We call a difference significant when its 95\%
+interval does not include zero. We did not correct for the number of comparisons. Instead, we rely on the
+headline comparison chosen in advance and on the independent repeat of the experiment.
+
+% =====================================================================
+\section{Main Experiments and Results}\label{sec:main}
+
+All numbers in this section are chips won per hand on 1,000 seat-swapped test deals per opponent, with 95\%
+bootstrap confidence intervals in brackets. For the adaptive agent the intervals cover 10 learning runs. In
+the tables, paired differences whose interval does not include zero are in bold.
+
+\subsection{Experiment 1: Does opponent modeling improve performance?}\label{sec:exp1}
+
+\Cref{tab:exp1} and \cref{fig:exp1} compare the four agents against the four opponents. The intervals of the
+single agents are wide because they include the luck of the cards, which all agents share. The differences
+between agents are measured on the same deals and are much more precise.
+
+\begin{figure}[t]
+\centering
+\makebox[\textwidth][c]{\includegraphics{figures_clean/fig3_exp1_bars.pdf}}
+\caption{Experiment 1: chips won per hand by the four agents, on the same 1,000 seat-swapped test deals for
+each opponent (95\% CIs).}
+\label{fig:exp1}
+\end{figure}
+
+\paragraph{Modeling the opponent versus assuming the worst.} All three Expectimax agents beat the worst-case
+agent by a large margin. The adaptive agent wins between 0.54 (Calling Station) and 1.18 (TAG) chips/hand
+more. Most of this gap is due to the averaging rule itself: the generic agent, which uses the same $\Pdef$ as
+the worst-case agent, already wins 0.33--1.15 more. The worst-case agent wins only 0.06--0.33 chips/hand.
+Because it considers the most harmful response at each opponent decision, its bets get no credit for the
+chance that the opponent folds, and it tends to undervalue its own good hands. This makes it too cautious.
+Averaging over a predictable opponent's replies is much better than assuming the worst, even with the
+untuned default model.
+
+\paragraph{Learning versus the generic model.} The adaptive agent's average is higher than the generic
+agent's and lower than the reference agent's against all four opponents. So the order in our hypothesis H1
+appears in the averages of this test set. However, only one of the four adaptive $-$ generic differences is
+significant. Against the \textbf{Calling Station}, the adaptive agent gains +0.20 [+0.07, +0.33] chips/hand
+and almost reaches the reference agent ($-$0.02 [$-$0.10, +0.06]). So Question~A is answered \textbf{yes}
+for our headline opponent. Against the Nit, TAG and LAG the gains are only +0.03 to +0.04, with intervals of
+about $\pm$0.14, so the answer is \textbf{no}.
+
+\paragraph{How much could learning add?} The column reference $-$ generic is important here. Even with the
+opponent's \emph{true} strategy, our engine gains significantly over $\Pdef$ only against the Calling Station
+(+0.22). Against the other three opponents, a perfect model adds about +0.10, and this is not significant.
+The reference agent shows that using the true opponent model gives only a small improvement in our decision
+engine. This suggests that there is limited room for learning to improve the results against these
+opponents. In the main test set, the adaptive agent captured about 92\% of the improvement that the
+reference agent achieved over the generic agent against the Calling Station. The replication below shows
+that this number is not reliable.
+
+\subsection{Experiment 2: Does performance improve as the agent learns?}\label{sec:exp2}
+
+\paragraph{Chips won.} Against the \textbf{Calling Station}, the agent improves from the generic level
+(0.67) to 0.76 after 100 hands and 0.85 after 200 hands. After that it stays at about the reference level
+(\cref{fig:exp2}, \cref{tab:exp2}). The gain of +0.20 [+0.07, +0.33] answers Question~B with \textbf{yes}.
+\Cref{eq:dirichlet} explains this shape: the rows that appear most often collect more than $\alpha=20$
+observations within about 200 hands, and later data mostly improve rows that matter less. Against the
+\textbf{Nit}, \textbf{TAG} and \textbf{LAG}, the curves change by at most about $\pm$0.1 and the gains are
+not significant, so the answer is \textbf{no}. Small movements, such as the TAG's rise to 1.31 and return to
+1.24, are within the confidence intervals. By construction, the agent at 0 hands is the generic agent, so
+the gain from 0 to 1,000 hands is the same number as adaptive $-$ generic in \cref{tab:exp1}; Questions~A
+and~B therefore rest on one comparison.
+
+\begin{figure}[t]
+\centering
+\makebox[\textwidth][c]{\includegraphics{figures_clean/fig4_exp2_curves.pdf}}
+\caption{Experiment 2: chips per hand of the frozen adaptive agent after $0,100,\ldots,1000$ learning hands
+(mean of 10 runs; the band is the 95\% CI of the mean). Horizontal lines show the agents that do not learn,
+on the same deals. The band is wide because it includes the luck of the test cards, which is the same for
+every point. Differences between points are measured on the same deals and are much more precise
+(\cref{tab:exp2}).}
+\label{fig:exp2}
+
+\bigskip
+\captionof{table}{Experiment 2: chips per hand of the frozen adaptive agent at selected test points (mean
+of 10 runs), the paired gain from 0 to 1,000 hands (95\% CI), and the answer to Question~B.}
+\label{tab:exp2}
+\small
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+Opponent & 0 & 100 & 200 & 300 & 500 & 1000 & Gain (1000 $-$ 0) & Q$_{\mathrm{B}}$\\
+\midrule
+Calling Station & 0.67 & 0.76 & 0.85 & 0.85 & 0.87 & 0.87 & \B{+0.20 [+0.07, +0.33]} & yes\\
+Nit & 1.25 & 1.29 & 1.28 & 1.28 & 1.28 & 1.28 & +0.03 [\m0.07, +0.13] & no\\
+TAG & 1.21 & 1.25 & 1.31 & 1.31 & 1.31 & 1.24 & +0.03 [\m0.12, +0.18] & no\\
+LAG & 1.13 & 1.14 & 1.16 & 1.15 & 1.16 & 1.17 & +0.04 [\m0.10, +0.18] & no\\
+\bottomrule
+\end{tabular}
+\end{figure}
+
+\paragraph{Quality of the learned model.} \Cref{fig:diag} separates \emph{learning the opponent} from
+\emph{winning chips}. The learned model gets steadily closer to the true model against \emph{every}
+opponent. After 1,000 hands, the model error is 19\% of its starting value against the Calling Station
+(0.189 $\to$ 0.035), 23\% against the Nit, 40\% against the TAG and 50\% against the LAG. Most of the
+improvement happens early: against the Calling Station, 58\% of it happens in the first 100 hands
+(\cref{tab:model}). Agreement with the reference agent's decisions also rises, from 0.79 to 0.90 against the
+Calling Station and by 1--4 percentage points against the others. Because the reference agent uses its own
+Monte Carlo seed, even a perfect model cannot agree 100\%: the reference agent agrees with itself only
+0.90--0.96 of the time (\cref{tab:model}, last column). After 1,000 hands the adaptive agent reaches
+97--98\% of this ceiling. So the agent learns what it was designed to learn. But against three of the four
+opponents, this better model does \emph{not} lead to a measurable gain in chips.
+
+\paragraph{Why the opponents differ.} Measured by model error, $\Pdef$ is not furthest from the Calling
+Station: it is furthest from the Nit (0.242 against 0.189). Yet only the Calling Station gives a gain. The
+difference is the \emph{direction} of the error. $\Pdef$ expects bets to be folded much more often than the
+Calling Station folds them (\cref{tab:models}: with a Very Weak hand 65\% against 50\%, Weak 45\% against
+30\%, Medium 20\% against 10\%). The generic agent therefore expects folds that do not happen, and it bets
+weak hands into an opponent who calls. Its starting agreement with the reference agent (0.79) is the lowest
+of the four opponents. The Nit makes the opposite kind of error: it folds \emph{more} than $\Pdef$ predicts.
+We think this costs the generic agent less, because it only misses some profitable bluffs instead of losing
+whole bets, but we did not test this directly. The LAG is the opponent closest to $\Pdef$ (starting error
+0.131) and shows the smallest gain in agreement. The two aggressive opponents keep the highest error after
+1,000 hands, partly because of the counting error described in \cref{sec:validation}.
+
+\begin{figure}[t]
+\centering
+\makebox[\textwidth][c]{\includegraphics{figures_clean/fig5_exp2_diagnostics.pdf}}
+\caption{Experiment 2 diagnostics (mean of 10 runs). Left: model error, the distance between the learned
+model and the opponent's true strategy. Right: how often the adaptive agent chooses the same action as the
+reference agent (first 100 test deals); because of Monte Carlo noise, the highest agreement this measure
+allows is 0.90--0.96 (\cref{tab:model}).}
+\label{fig:diag}
+
+\bigskip
+\captionof{table}{Experiment 2: model error $\dTV$ at 0, 100, 200 and 1,000 hands, the share of the
+starting error that remains, agreement with the reference agent's decisions at 0 and 1,000 hands (means of
+10 runs), and the agreement ceiling: the reference agent against itself with a different Monte Carlo seed,
+on the same first 100 test deals.}
+\label{tab:model}
+\small
+\begin{tabular}{@{}lccccc|ccc@{}}
+\toprule
+ & \multicolumn{4}{c}{Model error $\dTV$} & & \multicolumn{3}{c}{Agreement}\\
+Opponent & 0$^{\dagger}$ & 100 & 200 & 1000 & remaining & 0 & 1000 & Ceiling\\
+\midrule
+Calling Station & 0.189 & 0.099 & 0.070 & 0.035 & 19\% & 0.793 & 0.897 & 0.919\\
+Nit & 0.242 & 0.145 & 0.111 & 0.056 & 23\% & 0.872 & 0.907 & 0.930\\
+TAG & 0.185 & 0.119 & 0.102 & 0.074 & 40\% & 0.884 & 0.926 & 0.955\\
+LAG & 0.131 & 0.101 & 0.089 & 0.065 & 50\% & 0.865 & 0.878 & 0.900\\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\begin{minipage}{\dimexpr\textwidth-16pt\relax}
+\footnotesize $^{\dagger}$At 0 hands no row has been visited, so the 0-hand error is an unweighted average.
+Weighted like the later points, it is 0.195 / 0.229 / 0.168 / 0.127, and the remaining share is 18\% / 24\%
+/ 44\% / 52\% (Calling Station / Nit / TAG / LAG).
+\end{minipage}
+\end{figure}
+
+\subsection{Independent replication}\label{sec:replication}
+
+The headline effect was small compared with its confidence interval, so we repeated Experiments~1 and~2 in
+full (experiment S2). We used a new seed root, which means new learning hands \emph{and} new test deals,
+with the same locked configuration.
+
+\begin{table}[t]
+\caption{Replication (S2). Left: chips per hand on the new test deals. Right: adaptive $-$ generic after
+1,000 hands (paired 95\% CI) on the main test set, on the replication, and on both together (2,000 deals;
+exploratory, not planned in advance). We computed the combined intervals from the raw per-deal results with
+the project's own bootstrap code.}
+\label{tab:s2}
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccc|ccc@{}}
+\toprule
+ & \multicolumn{3}{c|}{S2 chips per hand} & \multicolumn{3}{c}{Adaptive $-$ generic}\\
+Opponent & Generic & Adaptive & Reference & Core & Replication & Pooled\\
+\midrule
+Calling Station & 0.79 & 0.80 & 0.82 & \B{+0.20 [+0.07, +0.33]} & +0.01 [\m0.15, +0.15] & \B{+0.11 [+0.01, +0.20]}\\
+Nit & 1.52 & 1.40 & 1.43 & +0.03 [\m0.07, +0.13] & \B{\m0.12 [\m0.25, \m0.00]} & \m0.04 [\m0.12, +0.04]\\
+TAG & 1.44 & 1.61 & 1.65 & +0.03 [\m0.12, +0.18] & \B{+0.17 [+0.01, +0.33]} & +0.10 [\m0.00, +0.21]\\
+LAG & 1.36 & 1.43 & 1.40 & +0.04 [\m0.10, +0.18] & +0.07 [\m0.07, +0.23] & +0.06 [\m0.05, +0.16]\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\makebox[\textwidth][c]{\includegraphics{figures_clean/fig6_replication_forest.pdf}}
+\caption{Adaptive minus generic after 1,000 learning hands (paired 95\% CIs) on the main test set, on the
+replication, and on both together. The Calling Station result is not repeated on its own. When both test
+sets are combined (an exploratory analysis, not planned in advance) it is positive and significant; the TAG
+is borderline, and the Nit and LAG are not significant.}
+\label{fig:s2}
+\end{figure}
+
+\paragraph{The chip results are not repeated exactly} (\cref{tab:s2}, \cref{fig:s2}). The Calling Station
+gain of +0.20 becomes +0.01 [$-$0.15, +0.15]. The TAG gain, which was not significant before, becomes
+significant (+0.17 [+0.01, +0.33]). The Nit difference is slightly negative, with an upper limit just below
+zero. On the replication alone, our criteria would answer ``yes'' for the TAG only. When we combine both test
+sets (2,000 deals), the estimates are +0.11 [+0.01, +0.20] for the Calling Station, +0.10 [$-$0.00, +0.21]
+for the TAG, +0.06 [$-$0.05, +0.16] for the LAG and $-$0.04 [$-$0.12, +0.04] for the Nit. We decided to pool
+the two test sets only after seeing the replication, so this is an exploratory analysis. The two test sets
+nearly disagree for the Calling Station (difference $z\approx 1.9$), and the lower bound of the pooled
+interval is close to zero.
+
+\paragraph{The learning is repeated almost exactly.} The model error after 1,000 hands is 0.035, 0.057,
+0.078 and 0.062 (Calling Station, Nit, TAG, LAG) in the replication, compared with 0.035, 0.056, 0.074 and
+0.065 in the main experiment. Agreement with the reference agent rises against every opponent, and the
+opponent's type is identified in 10 of 10 runs everywhere. So the learning itself is stable. What changes is
+how this learning shows up in chips on a particular set of 1,000 deals. On the replication's Nit deals, the
+generic agent (1.52) even does better than the \emph{reference} agent (1.43), and the adaptive agent's chips
+fall from 1.52 to 1.40 as its model gets closer to the truth. On these deals, our approximate engine
+happened to do worse with the true model than with $\Pdef$, by an amount within the noise of one test set.
+
+\paragraph{Summary.} \emph{Question A:} predicting the opponent's replies beats assuming the worst, clearly
+and consistently (+0.33 to +1.15 chips/hand for the generic agent, +0.54 to +1.18 for the adaptive agent).
+Learning beats the generic model significantly only against the Calling Station in the main experiment.
+This was not repeated in the replication, and the combined (exploratory) result (+0.11) is significant only
+for the Calling Station. On the replication, learning was significantly \emph{worse} than not learning
+against the Nit ($-$0.12 [$-$0.25, $-$0.00]). \emph{Question B:} the model improves consistently against
+every opponent, but the chips won improve significantly only against the Calling Station in the main
+experiment. Even a perfect model gains only 0.09--0.22 chips/hand over the generic agent in the main
+experiment (0.00--0.16 with both test sets combined).
+
+% =====================================================================
+\section{Additional Experiments}\label{sec:additional}
+
+E3--E8 come from the design document, L1--L2 from the lecturer's suggestions, and S1 and S2 were added by
+us; all of these were planned before the final runs. C1 was added afterwards, because of the E7 result.
+Each one changes a single setting of the locked configuration, and all are reported whatever the result.
+\Cref{tab:summary} summarises them. Below we discuss the most informative ones, grouped by topic.
+Differences are paired 95\% intervals on the main test deals.
+
+\begin{table}[t]
+\caption{Summary of the additional experiments (S2 is in \cref{sec:replication}). Values are chips per hand
+unless stated; differences are paired 95\% CIs.}
+\label{tab:summary}
+\centering\small
+\renewcommand{\arraystretch}{1.0}
+\begin{tabular}{@{}p{2.85cm}p{4.35cm}p{7.9cm}@{}}
+\toprule
+Experiment & Change (runs) & Main result\\
+\midrule
+L2: hard only & showdowns only (10) & The agent gets \emph{worse} with more data (Nit, TAG, LAG); after 1,000
+hands $-$0.20 to $-$0.42 compared with our design, all significant\\ \addlinespace
+E6: start model & equal-probability start (5) & $-$0.23 to $-$0.60 compared with starting from $\Pdef$, all
+significant; model error 1.6--2.4 times higher\\ \addlinespace
+S1: prior $\alpha$ & $\alpha=1,5,10,20$ (5) & No significant difference after 1,000 hands; $\alpha=1$ lowest
+early (LAG 0.96 at 100 hands, generic 1.13), not significant\\ \addlinespace
+E7: known answer & opponent plays $\Pdef$ (10) & Chips stay flat ($-$0.03 [$-$0.14, +0.07]); model error stops
+at about 0.043, showing a counting error\\ \addlinespace
+C1: counting fix & separate raise-limit counts (10) & Error fixed (model error falls to 0.029); TAG/LAG
+model error about 30\% lower; chips unchanged ($-$0.04 to +0.05, not significant)\\ \addlinespace
+E3: type ID & Exp.~2 learning hands (10) & Correct after 1,000 hands in 10/10 runs; median 20 hands (Nit,
+TAG), 80 (Calling Station), 60 (LAG)\\ \addlinespace
+E5: search depth & one step / round / next (5) & One step $-$0.26 to $-$0.92 (all significant); next street
+never better, $-$0.38 against the LAG, about 100 times slower\\ \addlinespace
+E4: MC samples & $N=100$--5,000 (300 spots) & Error shrinks like $1/\sqrt{N}$ (0.009 at $N=1000$); decisions
+stable from about $N=500$\\ \addlinespace
+L1: buckets & $B=2$--10 (5) & $B=2$ significantly worse (Calling Station $-$0.14, LAG $-$0.29), $B=3$ against
+the LAG $-$0.12; no value beats $B=5$\\ \addlinespace
+E8: style change & Nit $\to$ LAG at 100 (10) & Right after the change 0.90 against generic 1.00; forgetting
+old data recovers faster but ends noisier\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Learning mechanisms and prior assumptions}\label{sec:mechanisms}
+
+\paragraph{Learning from folded hands is essential (L2).} \emph{What we checked:} the lecturer asked whether
+soft updates are needed, since only showdowns show the true bucket. \emph{What we changed:} the agent learned
+from showdown hands only (hard updates). \emph{What happened:} the agent did not just learn less; against the
+Nit, TAG and LAG it got \emph{worse} with more data; against the Calling Station it rose briefly and returned
+to the generic level (0.67; \cref{fig:l2}). Against the Nit, its result fell from 1.25 to 0.87 chips/hand,
+against the LAG from 1.13 to 0.84, and against the TAG from 1.21 to 1.03. After 1,000 hands, hard-only
+learning was significantly worse than our design against all four opponents (by 0.20--0.42), and its model
+error was 1.5--1.9 times higher. \emph{What we learned:} a sample of showdown hands contains \emph{no folds
+at all}. The fold counts stay at zero while the call and raise counts grow, so by \cref{eq:dirichlet} the
+estimated fold probability shrinks toward zero. The model ends up believing that ``this opponent never
+folds'', so the agent stops bluffing and treats every bet as coming from a strong hand. Soft updates are the
+only way the agent can learn about folds, which matches the warning of Southey et al.~\cite{southey2005}
+about hands without a showdown. (Our design's arm of this experiment re-ran the main runs and got identical
+results.)
+
+\begin{table}[t]
+\caption{Learning mechanisms. Top (L2, $R=10$): chips per hand at 0 and 1,000 hands with hard+soft and
+hard-only updates, the paired difference at 1,000 hands and model error at 1,000 hands. Bottom (E6, $R=5$):
+chips at 0 $\to$ 1,000 hands starting from $\Pdef$ or from equal probabilities, the paired difference at
+1,000 hands and model error at 1,000 hands.}
+\label{tab:mech}
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+L2 & 0 hands & Hard+soft & Hard only & Hard only $-$ hard+soft & Error (h+s) & Error (hard)\\
+\midrule
+Calling Station & 0.67 & 0.87 & 0.67 & \B{\m0.20 [\m0.33, \m0.08]} & 0.035 & 0.068\\
+Nit & 1.25 & 1.28 & 0.87 & \B{\m0.42 [\m0.55, \m0.28]} & 0.056 & 0.085\\
+TAG & 1.21 & 1.24 & 1.03 & \B{\m0.20 [\m0.38, \m0.03]} & 0.074 & 0.128\\
+LAG & 1.13 & 1.17 & 0.84 & \B{\m0.32 [\m0.52, \m0.14]} & 0.065 & 0.095\\
+\midrule
+E6 & \multicolumn{2}{c}{$\Pdef$ prior} & Equal prior & Equal $-$ $\Pdef$ & Error ($\Pdef$) & Error (equal)\\
+\midrule
+Calling Station & \multicolumn{2}{c}{0.67 $\to$ 0.87} & 0.14 $\to$ 0.31 & \B{\m0.55 [\m0.76, \m0.36]} & 0.036 & 0.085\\
+Nit & \multicolumn{2}{c}{1.25 $\to$ 1.28} & 1.05 $\to$ 1.04 & \B{\m0.23 [\m0.41, \m0.03]} & 0.057 & 0.120\\
+TAG & \multicolumn{2}{c}{1.21 $\to$ 1.22} & 0.89 $\to$ 0.95 & \B{\m0.27 [\m0.54, \m0.02]} & 0.075 & 0.161\\
+LAG & \multicolumn{2}{c}{1.13 $\to$ 1.17} & 0.23 $\to$ 0.58 & \B{\m0.60 [\m0.85, \m0.35]} & 0.069 & 0.109\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\makebox[\textwidth][c]{\includegraphics{figures_clean/fig7_l2_curves.pdf}}
+\caption{L2: learning curves with hard and soft updates (our design) and with hard updates only (mean of 10
+runs, 95\% bands). When the agent learns only from showdowns, it gets worse the more it learns against three
+of the four opponents.}
+\label{fig:l2}
+\end{figure}
+
+\paragraph{The default model matters more than the data (E6, S1).} \emph{What we checked:} how much the
+knowledge in $\Pdef$ is worth. \emph{What we changed:} the agent started from a model in which every action
+is equally likely in every bucket. \emph{What happened:} it was much worse against every opponent and had
+not caught up after 1,000 hands: $-$0.55 (Calling Station, starting at 0.14 instead of 0.67), $-$0.23 (Nit),
+$-$0.27 (TAG) and $-$0.60 (LAG), all significant (\cref{tab:mech}). \emph{What we learned:} if every action
+is equally likely for every hand, hand reading (\cref{eq:bayes}) learns nothing from the opponent's actions,
+and the soft-update weights carry no information. The single piece of knowledge in $\Pdef$, that stronger
+hands play more strongly, is worth 0.2--0.6 chips/hand (measured after 1,000 hands; E6 keeps $\alpha=20$, so
+the equal-probability prior also washes out slowly; at 0 hands the gap is 0.20--0.90). That is more than
+learning adds on top of it in any experiment. By contrast, the \emph{strength} of the prior matters little
+(S1, \cref{tab:s1}). After 1,000 hands, no value of $\alpha$ from $\{1,5,10,20\}$ is significantly different
+from the others. $\alpha=1$ has the lowest early values (for example 0.96 against the LAG after 100 hands,
+versus 1.13 for the generic agent), but no difference between $\alpha$ values is significant at any test
+point (5 runs). Our matches (1,000 hands) are longer than the 200-hand matches in which Hoehn et
+al.~\cite{hoehn2005} found strong priors harmful, which may explain why $\alpha=20$ costs little here.
+
+\begin{table}[ht]
+\caption{S1: chips per hand of the adaptive agent at 100 / 300 / 1,000 hands for each prior strength
+$\alpha$ ($R=5$). At 0 hands all equal the generic agent (0.67, 1.25, 1.21, 1.13).}
+\label{tab:s1}
+\centering\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Opponent & $\alpha=1$ & $\alpha=5$ & $\alpha=10$ & $\alpha=20$ (frozen)\\
+\midrule
+Calling Station & 0.76 / 0.83 / 0.82 & 0.82 / 0.85 / 0.87 & 0.78 / 0.84 / 0.87 & 0.78 / 0.88 / 0.87\\
+Nit & 1.26 / 1.25 / 1.30 & 1.28 / 1.29 / 1.31 & 1.28 / 1.23 / 1.30 & 1.28 / 1.26 / 1.28\\
+TAG & 1.21 / 1.23 / 1.28 & 1.24 / 1.26 / 1.26 & 1.25 / 1.28 / 1.28 & 1.26 / 1.32 / 1.22\\
+LAG & 0.96 / 1.01 / 1.07 & 1.14 / 1.07 / 1.13 & 1.09 / 1.14 / 1.13 & 1.13 / 1.16 / 1.17\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Validation and error analysis}\label{sec:validation}
+
+\paragraph{A test with a known answer revealed a counting error (E7).} \emph{What we checked:} whether
+learning behaves correctly when we know the right answer. \emph{What we changed:} the opponent played exactly
+$\Pdef$, so the agent starts with the true model, and learning should only add noise that shrinks over time.
+\emph{What happened:} the chips stayed flat, as expected (1.18 $\to$ 1.14; difference $-$0.03 [$-$0.14,
++0.07]). But the model error rose to 0.043 and then \emph{stayed} there for 1,000 hands instead of
+shrinking. This means there was a consistent error in how probabilities were estimated. Looking row by row,
+we found it in the ``facing a re-raise'' rows of strong hands (\cref{tab:e7}, row ``Frozen''): the learned
+chance of raising was far too low (Very Strong: 0.39 instead of 0.55).
+
+\emph{The cause:} once four raises have been made, the opponent can only fold or call, so a strong hand
+\emph{has to} call. Our design counted these forced calls in the same row as normal re-raise decisions, where
+raising was allowed. Strong hands reach the limit often, so these forced calls pushed the learned raise
+probability down. Removing the raise option is correct when \emph{predicting} the opponent's action at the
+limit. But when \emph{counting} observations, a forced call is not evidence that the opponent prefers
+calling.
+
+\paragraph{The fix (C1, after the main runs).} We added an option that counts decisions at the raise limit
+separately ($m_{\sigma,k,a}$). The raise probability is then estimated only from decisions where raising was
+allowed, and the limit decisions are used only to split the rest between fold and call:
+\begin{equation}\label{eq:c1}
+\hat\theta_\aR=\frac{\alpha\pi_\aR+n_\aR}{\alpha+N},\qquad
+\hat\theta_a=(1-\hat\theta_\aR)\,\frac{\alpha\pi_a+n_a+m_a}{\sum_{a'\in\{\aF,\aC\}}(\alpha\pi_{a'}+n_{a'}+m_{a'})},
+\quad a\in\{\aF,\aC\}.
+\end{equation}
+Before running it, we stated what success would look like: the error in E7 should keep shrinking, and the
+re-raise rows should match $\Pdef$. Both happened (\cref{tab:e7}): the learned Very Strong raise probability
+became 0.557 (true value 0.55), and the error kept falling (0.038 $\to$ 0.029). We also re-ran Experiment~2
+with the fix, using the same seeds and deals. The model error of the aggressive opponents, which reach the
+raise limit most often, dropped by about a third (TAG 0.074 $\to$ 0.052, LAG 0.065 $\to$ 0.043). The chips
+changed by only $-$0.04 to +0.05, none significant. \emph{What we learned:} the error was real and made the
+aggressive opponents' models less accurate, but it did not change any conclusion. The results of the locked
+experiments are reported as they were. More generally, a rule that is correct for prediction caused an
+error in estimation, and only a test with a known answer could reveal it.
+
+\begin{table}[ht]
+\caption{E7/C1: the opponent plays exactly $\Pdef$ (10 runs). Model error at 100, 300 and 1,000 hands, and
+the learned ``facing a re-raise'' rows (fold / call / raise) for Strong and Very Strong hands after 1,000
+hands, under three counting rules.}
+\label{tab:e7}
+\centering\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Counting rule & Error @100 & @300 & @1000 & Re-raise, S & Re-raise, VS\\
+\midrule
+Truth ($\pi$) & 0 & 0 & 0 & 0.05 / 0.62 / 0.33 & 0.01 / 0.44 / 0.55\\
+Frozen (V3) & 0.043 & 0.045 & 0.043 & 0.055 / 0.684 / 0.262 & 0.015 / 0.592 / 0.393\\
+Ratio (fix) & 0.038 & 0.037 & 0.029 & 0.048 / 0.628 / 0.324 & 0.008 / 0.435 / 0.557\\
+Skip & 0.039 & 0.036 & 0.032 & 0.050 / 0.637 / 0.313 & 0.010 / 0.439 / 0.551\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Identifying the opponent's type (E3).} Using the learning hands of Experiment~2, the agent
+labelled all four opponents correctly after 1,000 hands in 10 of 10 runs. Tight opponents were identified
+almost immediately (median 20 hands, the earliest possible point). Loose opponents took longer and varied
+more (Calling Station median 80 hands, up to 310; LAG median 60, up to 540), because their statistics are
+closer to the dividing line. The style of an opponent can be recognised quickly, but the agent's decisions
+use the full learned table, not this label.
+
+\subsection{Search and computational trade-offs}\label{sec:search}
+
+\paragraph{Search depth (E5).} We compared three search depths, using the adaptive agent's frozen models
+from 5 main runs on the same 500 test deals: \emph{one step} (no opponent reply, only pot odds), our design's
+\emph{end of round}, and \emph{next street} (which also searches the next betting round, averaging over 6
+random next cards). One-step search was significantly worse against every opponent ($-$0.26 to $-$0.92,
+\cref{tab:e5}). Most of the value comes from predicting the opponent's \emph{reply}, including the chance
+that it folds. The deeper search was never significantly better. It was worse in every average and
+significantly worse against the LAG ($-$0.38 [$-$0.74, $-$0.04]), and it took about 4\,s per hand instead of
+0.02--0.05\,s. Possible reasons, which we did not test, are that 6 random cards give noisy estimates and that
+its leaves still ignore all later betting. Our design depth was the best of the three.
+
+\begin{table}[ht]
+\caption{E5: adaptive agent (5 frozen models) at three search depths on the same first 500 test deals:
+chips per hand, paired differences to the design depth (95\% CI) and seconds per hand (one / round / next;
+under parallel load).}
+\label{tab:e5}
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Opponent & One step & Round (design) & Next street & One step $-$ round & Next $-$ round & s/hand\\
+\midrule
+Calling Station & 0.55 & 0.81 & 0.69 & \B{\m0.26 [\m0.49, \m0.03]} & \m0.12 [\m0.35, +0.09] & 0.08 / 0.03 / 4.5\\
+Nit & 0.65 & 1.25 & 1.19 & \B{\m0.60 [\m0.85, \m0.33]} & \m0.06 [\m0.27, +0.13] & 0.01 / 0.02 / 3.8\\
+TAG & 0.25 & 1.17 & 0.96 & \B{\m0.92 [\m1.28, \m0.57]} & \m0.21 [\m0.53, +0.14] & 0.01 / 0.02 / 3.8\\
+LAG & 0.85 & 1.31 & 0.93 & \B{\m0.46 [\m0.79, \m0.17]} & \B{\m0.38 [\m0.74, \m0.04]} & 0.01 / 0.05 / 4.2\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Monte Carlo samples (E4) and number of buckets (L1).} On 300 development situations, the equity
+error shrank like $1/\sqrt{N}$ (average error 0.034, 0.015, 0.009 and 0.0045 for $N=100$, 500, 1,000 and
+5,000). Decisions became stable from about $N=500$, and $N=1{,}000$ costs only about 30\% more time than
+$N=500$. Monte Carlo noise still changes about 9\% of decisions between two seeds at $N=1{,}000$; we believe
+these are mostly near-ties (not tested). The same noise limits the decision-agreement measure
+(\cref{sec:exp2}). For the buckets, we gave the agent $B\in\{2,3,4,5,6,7,8,10\}$ buckets, while the opponents
+kept their 5-bucket strategies. Too few buckets hurt: $B=2$ was significantly worse than $B=5$ against the
+Calling Station ($-$0.14) and the LAG ($-$0.29), and $B=3$ against the LAG ($-$0.12). From $B=4$ upward the
+results were flat, and the best value for each opponent (6, 4, 8 and 5) was never significantly better than
+5 (\cref{fig:l1}). So at least 4--5 buckets are needed, and 1,000 hands are not enough data to use finer
+detail.
+
+\begin{figure}[t]
+\centering
+\makebox[\textwidth][c]{\includegraphics{figures_clean/fig8_l1_buckets.pdf}}
+\caption{L1: the adaptive agent after 1,000 hands for different numbers of buckets $B$ (mean of 5 runs, 95\%
+band), with the generic agent at the same $B$ and the reference agent.}
+\label{fig:l1}
+\end{figure}
+
+\subsection{Robustness and adaptation}\label{sec:robustness}
+
+\paragraph{An opponent that changes style (E8).} \emph{What we checked:} what happens when the opponent
+changes its style during the match. \emph{What we changed:} the opponent played as a Nit for 100 hands and
+then as a LAG. We also tested a version of the agent that ``forgets'' old data by multiplying all counts by
+0.98 after each hand, which keeps a memory of about 50 hands. \emph{What happened:} right after the change,
+the model learned against the Nit was \emph{worse than not learning at all}: 0.90 chips/hand against the
+LAG, compared with 1.00 for the generic agent (\cref{fig:e8}). The forgetting version recovered faster (model
+error 0.145 against 0.184 at 120 hands, and more chips from 120 to 500 hands), but ended noisier (error 0.103
+against 0.081 at 1,000 hands; chips $-$0.04 [$-$0.14, +0.07]). Both ended close to the reference agent
+(1.05). \emph{What we learned:} there is a trade-off between adapting quickly and estimating accurately. A
+method that detects changes in the opponent would be a natural next step.
+
+\begin{figure}[t]
+\centering
+\makebox[\textwidth][c]{\includegraphics{figures_clean/fig9_e8_switch.pdf}}
+\caption{E8: the opponent changes from Nit to LAG after 100 hands (dotted line). Left: chips per hand of the
+frozen agent against the opponent's current style; horizontal lines show the generic (1.00) and reference
+(1.05) agents against the LAG. Right: model error relative to the current style. Mean of 10 runs.}
+\label{fig:e8}
+\end{figure}
+
+% =====================================================================
+\section{Discussion and Limitations}\label{sec:discussion}
+
+\subsection{Why learning the opponent did not win many more chips}\label{sec:why}
+
+Our main finding is that learning an opponent's strategy does not always lead to better poker results. The
+agent learns the behaviour of all four opponents: the model error falls against every opponent, it falls
+the same way in both experiments, and the agent's decisions move closer to the best response. But the
+improvement in chips is small. We saw a clear improvement against the Calling Station in the main
+experiment, but it was much weaker in the replication. Our results support four explanations.
+
+\paragraph{1. Even a perfect model adds little.} The reference agent shows how much a perfect opponent model
+helps our decision engine. \Cref{tab:ref} shows its advantage over the generic agent. With both test sets
+combined, it is +0.13 against the Calling Station and +0.16 against the TAG, and there is no measurable
+advantage against the Nit and the LAG. Since the reference agent gains only about 0.1--0.2 chips per hand,
+we expect the improvement from learning to be small as well, and this is what we observed. E6 also shows
+why: $\Pdef$ already contains most of what hand reading needs.
+
+\begin{table}[t]
+\caption{How much a perfect model could add: reference $-$ generic (paired 95\% CI) on the main test set,
+the replication, and both together (2,000 deals; exploratory, not planned in advance), and the adaptive
+agent's model error after 1,000 hands.}
+\label{tab:ref}
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccc|cc@{}}
+\toprule
+ & \multicolumn{3}{c|}{Reference $-$ generic} & \multicolumn{2}{c}{Model error @1000}\\
+Opponent & Core & Replication & Pooled & Core & Replication\\
+\midrule
+Calling Station & \B{+0.22 [+0.06, +0.38]} & +0.03 [\m0.14, +0.20] & \B{+0.13 [+0.01, +0.24]} & 0.035 & 0.035\\
+Nit & +0.10 [\m0.01, +0.22] & \m0.10 [\m0.24, +0.05] & +0.00 [\m0.09, +0.10] & 0.056 & 0.057\\
+TAG & +0.10 [\m0.07, +0.26] & \B{+0.21 [+0.04, +0.39]} & \B{+0.16 [+0.04, +0.28]} & 0.074 & 0.078\\
+LAG & +0.09 [\m0.05, +0.24] & +0.04 [\m0.13, +0.22] & +0.07 [\m0.04, +0.19] & 0.065 & 0.062\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{2. Most decisions do not change.} Before any learning, the generic agent already makes the same
+decision as the reference agent in 79--88\% of cases. Learning raises this by 1 to 10 percentage points, and
+the remaining differences are close to the ceiling set by Monte Carlo noise (0.90--0.96); we believe most are
+near-ties (not tested). When we compared one learning run with the generic agent, the result of a deal was
+different in only 27\% (Nit) to 52\% (Calling Station) of the deals.
+
+\paragraph{3. The improvement is hard to measure.} Poker results depend heavily on the cards dealt. One
+deal's result for the generic agent has a standard deviation of 3.7--4.5 chips. Using the same cards and
+random seeds for all agents, and swapping seats, reduces the standard deviation of the difference between
+two agents to 1.6--2.2 chips (for the mean over the 10 runs; 1.7--3.0 for a single run). This made the
+comparisons much more reliable, and with 1,000 deals it gives confidence intervals of about $\pm$0.10 to
+$\pm$0.14. The improvement from learning is of the same size. A rough calculation shows that detecting a
+real difference of 0.1 chips/hand reliably (80\% chance) would need about 3,000 deals, and a difference of
+0.05 about 12,500 deals. So our experiment could reliably detect only effects of about 0.15--0.2
+chips/hand. In contrast, the results of different learning runs were very similar (Calling Station run
+averages 0.81--0.93). Almost all of the uncertainty came from the choice of test deals, which explains why a
+new test set changed the headline result but not the learning measurements.
+
+\paragraph{4. A perfect model does not mean perfect play.} The reference agent responds to the true model
+only through our engine's simplifications: it searches only to the end of the round, treats that point as a
+showdown, and uses buckets and three situation features. On the replication's Nit deals it did worse than
+the generic agent, and the adaptive agent's chips fell as its model got closer to the truth. Moving the
+model toward the truth is guaranteed to help only if the engine computes a true best response, and ours
+does not.
+
+\paragraph{Ideas we did not test.} Three more explanations fit the data but were not tested. First, the
+direction of the model's error may matter: overestimating folds, as with the Calling Station, may cost more
+than underestimating them. Second, the remaining error may be mostly in rare situations that matter little
+for average winnings. Third, a one-round search cannot plan plays that take several streets, and E5's
+deeper search may have been too noisy to show this.
+
+\paragraph{Comparison with previous work.} Like Hoehn et al.~\cite{hoehn2005}, we found that learning gets
+close to the true values within a few hundred hands, while fully exploiting the opponent in a short match is
+not realistic. Our L2 experiment measures how harmful it is to ignore hands without a showdown, as warned by
+Southey et al.~\cite{southey2005}. Compared with a good generic model, the gain from \emph{learning} was
+much smaller than the gain from \emph{predicting the opponent's replies at all}.
+
+\subsection{Limitations}\label{sec:limitations}
+
+\paragraph{A simplified game and simple opponents.} We used limit betting with one raise size, a raise limit
+and fresh stacks, so we cannot draw conclusions about no-limit or multi-player poker. Our simulated
+opponents never change their strategy, and they use \emph{exactly} the information that our model looks at
+(the same buckets and situations). This makes them easier for our model to learn than real players, who
+also use position and betting history and adapt to their opponent. E8 shows that even one change of style
+costs chips. Our learning results are therefore a best case for this type of model, not evidence about
+human play.
+
+\paragraph{Ability to detect small differences.} With 1,000 deals the confidence intervals of a difference
+are about $\pm$0.10--0.14, so only effects of about 0.15--0.2 chips/hand can be detected reliably (80\%
+power), which is the same size as the effects we wanted to measure. One test set can be misleading in either
+direction, as the replication showed. We did not correct for the number of comparisons, and the additional
+experiments with 5 runs have extra noise.
+
+\paragraph{Simplifications in the decision engine.} The search ignores betting after the current round, so
+even the reference agent is not a best response in the full game. The agent responds to one best estimate of
+the opponent, without keeping track of its uncertainty and without exploring on purpose. Buckets measure
+equity against a random hand and ignore the structure of the board, and the results for $B\neq 5$ depend on
+our own rule for adapting the models.
+
+\paragraph{The counting error and measurement details.} The locked experiments used the counting rule that
+E7 later showed to be wrong. C1 shows that the chips were not affected, but the reported model errors for
+the TAG and LAG are about a third too high. The model error at 0 hands is a plain average, while later
+points are weighted by visits. Decision agreement uses only 100 deals per test point, and timings were
+measured with several jobs running at once, so they are only approximate. The system has 120 unit tests and
+was checked against an external library, but errors may still exist; the E7 counting error itself passed
+all tests.
+
+% =====================================================================
+\section{Conclusion and Future Work}\label{sec:conclusion}
+
+We built a complete heads-up limit Hold'em system and an adaptive agent that combines Bayesian hand reading,
+Monte Carlo equity estimation and Expectimax search with branch-specific ranges. Its opponent model is
+learned from hands with and without a showdown. We compared it with three other agents that use the same
+engine, followed an experimental plan fixed in advance, and repeated the main experiment independently.
+
+\paragraph{Question A.} \emph{Against the worst-case agent, the answer is clearly yes:} the adaptive agent
+wins 0.54--1.18 chips/hand more against every opponent, and even the generic agent, with the untuned default
+model, wins 0.33--1.15 more. \emph{Against the generic model, it wins only by a small amount.} Our criterion
+was met for the Calling Station in the main experiment (+0.20), but not for the other opponents. The result
+was not repeated on a new test set (+0.01), and combining both sets (an exploratory analysis) gives a small,
+borderline gain against the Calling Station only (+0.11 [+0.01, +0.20]).
+
+\paragraph{Question B.} \emph{The model improves consistently, but the results improve only where there is
+something to gain.} The model error falls by 50--81\% against every opponent, in both experiments, and the
+agent's decisions move toward the best response. The chips won improve significantly only against the
+Calling Station in the main experiment, mostly within the first 200 hands.
+
+\paragraph{What we learned.} The value of learning is limited by how much a perfect model helps the decision
+engine compared with the generic model. Here that was only 0.09--0.22 chips/hand in the main experiment
+(0.00--0.16 with both test sets combined), about the same as the noise of one test set. Learning an accurate
+opponent model can help the agent make better decisions, but it does not always lead to higher winnings.
+Its value depends on how wrong the default model is in ways that affect decisions, and on how well the
+engine can use the difference. We also learned that learning from folded hands is essential, that the
+knowledge in the default model is worth more than the data, that searching to the end of the round was the
+best depth we tested, and that a test with a known answer can reveal errors that the main experiments
+cannot.
+
+\paragraph{Future work.} (1)~Use the corrected counting rule (\cref{eq:c1}) in the main configuration.
+(2)~Measure small effects with more test deals, or with methods that remove the luck of each hand from the
+results~\cite{zinkevich2006}. (3)~Build a stronger engine that searches later streets with more card samples
+and takes future betting into account. (4)~Keep updated probabilities over several possible opponent
+models~\cite{southey2005}, which would allow planned exploration. (5)~Detect when the opponent changes style.
+(6)~Test against opponents whose behaviour does not match our model's structure, against adaptive
+opponents, and finally against human players. The code and all raw results are available at
+\url{https://github.com/hanysaada/PokerProject} (locked configuration: tag \texttt{frozen-v1}). Every number
+in this report can be recomputed with \texttt{python3 -m experiments.report\_numbers}.
+
+% =====================================================================
+\begin{thebibliography}{99}
+\setlength{\itemsep}{2pt}
+
+\bibitem{billings1999}
+D.~Billings, D.~Papp, L.~Pe\~na, J.~Schaeffer, and D.~Szafron.
+Using selective-sampling simulations in poker.
+In \emph{AAAI Spring Symposium on Search Techniques for Problem Solving under Uncertainty and Incomplete
+Information}, pages 13--18, 1999.
+
+\bibitem{billings2002}
+D.~Billings, A.~Davidson, J.~Schaeffer, and D.~Szafron.
+The challenge of poker.
+\emph{Artificial Intelligence}, 134(1--2):201--240, 2002. doi:10.1016/S0004-3702(01)00130-8.
+
+\bibitem{billings2003}
+D.~Billings, N.~Burch, A.~Davidson, R.~Holte, J.~Schaeffer, T.~Schauenberg, and D.~Szafron.
+Approximating game-theoretic optimal strategies for full-scale poker.
+In \emph{Proceedings of the 18th International Joint Conference on Artificial Intelligence (IJCAI)}, pages
+661--668, 2003.
+
+\bibitem{billings2006}
+D.~Billings, A.~Davidson, T.~Schauenberg, N.~Burch, M.~Bowling, R.~Holte, J.~Schaeffer, and D.~Szafron.
+Game-tree search with adaptation in stochastic imperfect-information games.
+In \emph{Computers and Games (CG 2004)}, volume 3846 of \emph{Lecture Notes in Computer Science}, pages
+21--34. Springer, 2006. doi:10.1007/11674399\_2.
+
+\bibitem{bowling2015}
+M.~Bowling, N.~Burch, M.~Johanson, and O.~Tammelin.
+Heads-up limit hold'em poker is solved.
+\emph{Science}, 347(6218):145--149, 2015. doi:10.1126/science.1259433.
+
+\bibitem{carmel1996}
+D.~Carmel and S.~Markovitch.
+Incorporating opponent models into adversary search.
+In \emph{Proceedings of the 13th National Conference on Artificial Intelligence (AAAI-96)}, pages 120--125,
+1996.
+
+\bibitem{efron1993}
+B.~Efron and R.~J. Tibshirani.
+\emph{An Introduction to the Bootstrap}.
+Monographs on Statistics and Applied Probability 57. Chapman \& Hall, New York, 1993.
+
+\bibitem{hoehn2005}
+B.~Hoehn, F.~Southey, R.~C. Holte, and V.~Bulitko.
+Effective short-term opponent exploitation in simplified poker.
+In \emph{Proceedings of the 20th National Conference on Artificial Intelligence (AAAI-05)}, pages 783--788,
+2005.
+
+\bibitem{russell2020}
+S.~Russell and P.~Norvig.
+\emph{Artificial Intelligence: A Modern Approach}.
+Pearson, 4th edition, 2020.
+
+\bibitem{southey2005}
+F.~Southey, M.~Bowling, B.~Larson, C.~Piccione, N.~Burch, D.~Billings, and C.~Rayner.
+Bayes' bluff: Opponent modelling in poker.
+In \emph{Proceedings of the 21st Conference on Uncertainty in Artificial Intelligence (UAI)}, pages
+550--558, 2005.
+
+\bibitem{zinkevich2006}
+M.~Zinkevich, M.~Bowling, N.~Bard, M.~Kan, and D.~Billings.
+Optimal unbiased estimators for evaluating agent performance.
+In \emph{Proceedings of the 21st National Conference on Artificial Intelligence (AAAI-06)}, 2006.
+
+\bibitem{zinkevich2008}
+M.~Zinkevich, M.~Johanson, M.~Bowling, and C.~Piccione.
+Regret minimization in games with incomplete information.
+In \emph{Advances in Neural Information Processing Systems 20 (NIPS 2007)}, 2008.
+
+\end{thebibliography}
+
+\end{document}
