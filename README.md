@@ -18,15 +18,19 @@ AI project, course 236502, Technion, Spring 2026 — Hany Saada, Mohammad Zahalk
   LAG).
 
 ## Main results
-- vs worst-case/minimax: **+0.5 to +1.2 chips/hand** for every opponent.
-- vs the generic agent: **small gain** — significant against the Calling Station when both independent test sets are
-  pooled (+0.11 chips/hand), not significant for the others; the generic agent is already close to the
-  perfect-model reference.
-- The agent **reliably learns** every opponent (model error to the true strategy e.g. 0.19 → 0.035 vs the Station;
-  type identified in 10/10 runs), mostly within ~200 hands.
+- Predicting the opponent's replies (Expectimax) vs assuming the worst (minimax), same untuned model:
+  **+0.33 to +1.15 chips/hand** for every opponent; the learning agent vs minimax: +0.54 to +1.18.
+- Learning vs the generic (non-learning) agent: **small and not robust**. Main test set: significant only against
+  the Calling Station (+0.20 [+0.07, +0.33]); an independent replication with new seeds did not repeat it (+0.01).
+  Pooling both test sets (exploratory, decided after the replication): Calling Station +0.11 [+0.01, +0.20],
+  borderline. Even the agent given the opponent's true strategy gains only 0.09–0.22 over the generic agent.
+- The agent **reliably learns** every opponent (model error to the true strategy e.g. 0.19 → 0.035 vs the Station,
+  replicated almost exactly; decision agreement with a perfect-model agent at 97–98% of its measured ceiling; type
+  identified in 10/10 runs), mostly within ~200 hands.
 - Ablations: 5 buckets is enough (2–3 are worse), soft updates are essential (hard-only learning gets worse over
   time), P_default as the starting model is worth 0.2–0.6 chips/hand, end-of-round search depth beats both shallower
-  and deeper variants.
+  and deeper variants. A sanity check with a known answer exposed a counting bias at the raise cap, fixed afterwards
+  (C1, post-hoc) without changing any conclusion.
 
 **Final report:** [docs/Adaptive_Poker_Agent_Final_Report_v6.pdf](docs/Adaptive_Poker_Agent_Final_Report_v6.pdf).
 Plain-language walk-through of everything: [docs/understanding_report.md](docs/understanding_report.md).
@@ -46,10 +50,12 @@ docs/           understanding report, proposal generator and figures
 ```
 
 ## Requirements
-Python 3.12 with `numpy` and `matplotlib`. No other dependencies.
+Python 3.12 with the versions in `requirements.txt` (numpy 2.2.6, matplotlib 3.10.3). Results are bit-for-bit
+reproducible only with the same numpy version, because the seeded random-number algorithms can change between
+numpy releases.
 
 ```
-pip install numpy matplotlib
+pip install -r requirements.txt
 ```
 
 ## Usage
@@ -64,15 +70,35 @@ python3 -m demos.play watch --agent adaptive --opponent nit --hands 5
 python3 -m demos.play play --agent generic
 ```
 
-Reproduce the experiments (long: hours on a laptop; every job is saved and resumable):
+Print every number used in the final report, recomputed from the committed raw results (seconds):
 ```
-python3 -m experiments.run_experiments --dry-run      # tiny pipeline check
-python3 -m experiments.dev_phase mc                   # development phase: mc, precheck, evalsize, alpha
-python3 -m experiments.freeze --test-deals 1000       # freeze the configuration
-python3 -m experiments.run_experiments --workers 8    # Experiments 1 + 2
-python3 -m experiments.secondary <id> --workers 8     # e3 e4 e5 e6 e7 e8 l1 l2 s1 s2 c1
+python3 -m experiments.report_numbers        # also writes results/report_numbers.txt
 ```
-Final scripts refuse to run unless the configuration matches the frozen one (`results/FROZEN.json`).
+
+## Reproducing the experiments
+Long: about 12 hours on an 8-core laptop in total. Every job is saved as soon as it finishes and finished jobs are
+skipped, so any step can be stopped and restarted. Keep the computer awake (macOS: `caffeinate -i -s <command>`).
+
+1. **Pipeline check** (seconds): `python3 -m experiments.run_experiments --dry-run`
+2. **Development phase** (development opponents only), in this order — or all at once with
+   `./experiments/run_dev_phase.sh`:
+   ```
+   python3 -m experiments.dev_phase mc          # Monte Carlo sample count
+   python3 -m experiments.dev_phase precheck    # opponent style check; writes data/type_lines.json
+   python3 -m experiments.dev_phase evalsize    # confidence-interval width vs number of test deals
+   python3 -m experiments.dev_phase alpha       # prior strength alpha
+   ```
+3. **Freeze** the configuration: `python3 -m experiments.freeze --test-deals 1000`.
+   Final scripts refuse to run unless the configuration matches `results/FROZEN.json`. (The freeze hashes the
+   configuration and data files; the code used for all locked experiments is git tag `frozen-v1`.)
+4. **Experiments 1 + 2**: `python3 -m experiments.run_experiments --workers 8`
+5. **Secondary experiments**: `python3 -m experiments.secondary <id> --workers 8` with id in
+   `e3 e7 e4 e6 e8 l2 s1 l1 s2 e5 c1`. Order matters: `e3`, `e5` and `c1` read the results of step 4, and `c1` also
+   reads `e7`.
+6. **Agreement ceiling** (diagnostic): `python3 -m experiments.agreement_ceiling`
+
+`./experiments/run_all.sh 8` runs steps 4–5 unattended. **It commits the results to git after every step**
+(`git add results PROJECT_PLAN.md; git commit`), so run it in a clone you are happy to commit to.
 
 ## References
 1. D. Billings, A. Davidson, J. Schaeffer, D. Szafron. The Challenge of Poker. Artificial Intelligence 134 (2002).

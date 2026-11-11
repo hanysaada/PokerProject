@@ -1,0 +1,4 @@
+station  reference vs reference agreement 0.919  (23.5s)
+nit      reference vs reference agreement 0.930  (18.0s)
+tag      reference vs reference agreement 0.955  (15.4s)
+lag      reference vs reference agreement 0.900  (23.5s)

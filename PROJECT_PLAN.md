@@ -825,3 +825,18 @@ in 10/10 runs (E3). Most learning happens in the first ~200 hands.
 - `docs/Adaptive_Poker_Agent_Final_Report_v6.pdf` (26 pages, LaTeX), written by Mohammad. Reviewed by Claude against the
   committed results: all checked numbers (tables 1-12, percentages, medians, ratios, power estimate, pooled CIs) agree.
   Minor suggestions listed in the review message (see conversation 2026-11-11). LaTeX source not yet in the repo.
+
+## 20. Independent review and follow-up (2026-11-11)
+- Review prompt `docs/review/REVIEW_PROMPT.md`; findings `docs/review/review_findings.md` (another agent; read-only,
+  verified its claims by recomputing). Verdict: no critical issue, no wrong number, no leak, no result-changing bug;
+  6 MAJOR wording/claim issues (C1 post-hoc wording, "replication confirmed", 0.54-1.18 includes learning, pooled
+  analysis is exploratory, agreement ceiling, alpha=1 not significant), 13 MINOR, 6 CLARITY. Claude checked the key
+  claims independently (generic - minimax 0.33-1.15; Q_B gain identical to adaptive - generic; L2 Station returns to
+  0.67; C1 after freeze; config hash covers config+data only) - all correct.
+- Done in the repo: `experiments/report_numbers.py` (every report number from raw; `results/report_numbers.txt`),
+  `experiments/agreement_ceiling.py` + result (reference vs reference with another MC seed, first 100 test deals:
+  Station 0.919, Nit 0.930, TAG 0.955, LAG 0.900 -> adaptive at 1000 hands reaches 97-98% of the ceiling),
+  `requirements.txt` (numpy 2.2.6, matplotlib 3.10.3), README reproduction steps fixed, `run_all.sh` includes c1 and
+  the ceiling, README/understanding report wording aligned with the review.
+- Report corrections v6 -> v7 written as exact replacement text: `docs/review/report_corrections.md`. To apply them the
+  LaTeX source is needed (only the PDF is in the workspace; no TeX installed).

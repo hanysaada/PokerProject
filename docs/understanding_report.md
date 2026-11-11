@@ -1,6 +1,6 @@
 # Adaptive Poker Agent — Understanding Report (first draft)
 
-*For the two of us, not the final report. Written to explain what we built, what we tested, what we found, and what
+*Informal companion to the final report (updated 2026-11-11 after the independent review). For the two of us, not the final report. Written to explain what we built, what we tested, what we found, and what
 it means, in plain words. All numbers come from the committed results (`results/`); the full technical log is
 `PROJECT_PLAN.md` (sections 11–17).*
 
@@ -28,9 +28,13 @@ it means, in plain words. All numbers come from the committed results (`results/
 - **B:** does it get better the more hands it watches?
 
 **Short answer.**
-1. Against the worst-case agent: **yes, by a lot** (+0.5 to +1.2 chips/hand, every opponent).
-2. Against the generic agent: **only a small gain**. Combining two independent test sets, it is significant against
-   the Calling Station (+0.11 chips/hand), borderline against TAG (+0.10), not significant against LAG and Nit.
+1. Against the worst-case agent: **yes, by a lot** (adaptive − worst-case +0.5 to +1.2 chips/hand, every opponent).
+   Most of that comes from predicting the opponent's replies at all: the generic agent, which uses the same untuned
+   model as the worst-case agent and only averages instead of taking the minimum, already gains +0.33 to +1.15.
+2. Against the generic agent: **only a small gain**. In the main test set it is significant only against the Calling
+   Station (+0.20); the independent replication did **not** repeat it (+0.01). Combining both test sets — an
+   exploratory analysis we decided on after seeing the replication — gives a small, borderline gain against the
+   Calling Station (+0.11 [+0.01, +0.20]) and nothing significant against the others.
 3. **The agent really does learn**: its model of every opponent gets steadily closer to the truth, its decisions
    become more like those of an agent that knows the truth, and it identifies the opponent's style.
 4. **Why the chip gain is small:** the generic agent is already almost as good as an agent that knows the opponent's
@@ -132,14 +136,17 @@ truth.
 ### 4.2 Replication with new cards (S2) and both test sets together
 | Opponent | adaptive − generic, test set 1 | test set 2 | **both together (2,000 deals)** |
 |---|---|---|---|
-| Station | +0.20 (significant) | +0.01 | **+0.11 [+0.01, +0.20]** — significant |
-| Nit | +0.03 | −0.12 (borderline) | −0.04 [−0.12, +0.04] |
+| Station | +0.20 (significant) | +0.01 | **+0.11 [+0.01, +0.20]** — significant, but the lower bound is ~0 |
+| Nit | +0.03 | **−0.12 [−0.25, −0.00]** — a significant *loss* (just) | −0.04 [−0.12, +0.04] |
 | TAG | +0.03 | **+0.17 (significant)** | +0.10 [−0.00, +0.21] — borderline |
 | LAG | +0.04 | +0.07 | +0.06 [−0.05, +0.16] |
 
 **What this means:** the real gain from learning is **small (about 0 to +0.2 chips/hand)**, about the size of the
 noise of one set of 1,000 test deals. So one test set alone can look better (Station in set 1) or worse than the
-truth. Pooled, the Calling Station gain is real; the others are not proven.
+truth. Pooling was decided after seeing the replication, so it is exploratory, and the two test sets nearly
+disagree for the Calling Station (difference z ≈ 1.9). Pooled, the Calling Station gain is small and borderline; the
+others are not proven. Note also that the Question B gain (1,000 − 0 hands) is by construction the same number as
+adaptive − generic, so it is one result, not two.
 
 ### 4.3 But the agent clearly learns
 | Opponent | model error at 0 → 1,000 hands | same decision as the "knows-the-truth" agent |
@@ -152,9 +159,16 @@ truth. Pooled, the Calling Station gain is real; the others are not proven.
 (model error = how far P_learned is from P_true; 0 = perfect, 1 = completely different.) These numbers came out
 almost the same in the replication — the learning itself is very reliable.
 
+**Ceiling of the agreement number.** The reference agent uses its own Monte Carlo random numbers, so even an agent
+with the *perfect* model does not always pick the same action. We measured this (reference against itself, other
+seed, same 100 test deals): **0.92 Station, 0.93 Nit, 0.96 TAG, 0.90 LAG**. So after 1,000 hands our agent is at
+97–98% of the maximum possible agreement.
+
 ### 4.4 Why the chip gain is small
 Even the reference agent, which is *told* the opponent's true strategy, beats the generic agent by only
-+0.03 to +0.22 chips/hand. If perfect knowledge is worth so little, learned knowledge cannot be worth more. Two reasons:
++0.09 to +0.22 chips/hand in the main test set (0.00 to +0.16 with both test sets). If perfect knowledge is worth
+so little, we should not expect learned knowledge to be worth much more (it can sometimes be, by chance or because the
+engine is approximate — the reference agent is not a strict upper bound). Two reasons:
 1. **P_default is already a decent guess** for these opponents. Its biggest mistake is against the Calling Station
    (it expects folds that never come) — exactly where learning helps most.
 2. **The decision engine limits exploitation:** it only looks to the end of the current betting round, so even a
@@ -189,7 +203,7 @@ Each one: **the question → what we did → what we found → what it means.**
 Same 500 test deals, learned models from the core runs:
 | Opponent | one step | **end of round (our design)** | next street |
 |---|---|---|---|
-| Station | 0.55 | **0.82** | 0.69 |
+| Station | 0.55 | **0.81** | 0.69 |
 | Nit | 0.65 | **1.25** | 1.19 |
 | TAG | 0.25 | **1.17** | 0.96 |
 | LAG | 0.85 | **1.31** | 0.93 |
@@ -253,7 +267,8 @@ Same 500 test deals, learned models from the core runs:
 | Nit | 1.25 → 1.28 | 1.25 → **0.87** |
 | TAG | 1.21 → 1.24 | 1.21 → **1.03** |
 | LAG | 1.13 → 1.17 | 1.13 → **0.84** |
-- *Found:* learning from shown cards only gets **worse the longer it learns** — below not learning at all.
+- *Found:* against the Nit, TAG and LAG, learning from shown cards only gets **worse the longer it learns** — below
+  not learning at all. Against the Calling Station it rises briefly and returns to the generic level.
 - *Why:* a player who folds never shows cards, so hard-only learning never records a single fold. The model drifts
   to "this opponent never folds", so the agent stops bluffing and pays off too much.
 - *Means:* soft updates are essential. Clear answer for the lecturer.
@@ -262,8 +277,9 @@ Same 500 test deals, learned models from the core runs:
 
 ### S1 — Does alpha matter?
 - *Did:* learning with alpha = 1, 5, 10, 20 against the four test opponents.
-- *Found:* at 1,000 hands no alpha is significantly different. Only alpha = 1 hurts early (vs LAG it drops to 0.96
-  after 100 hands — a few unlucky hands mislead it).
+- *Found:* no difference between alpha values is significant, at any test point, for any opponent. alpha = 1 has
+  the lowest early values (vs LAG 0.96 after 100 hands, against 1.13 for the generic agent), but with 5 runs that is
+  not significant.
 - *Means:* our conclusions don't depend on the alpha we froze.
 
 ### S2 — Same answer with new cards? (replication)
@@ -272,10 +288,12 @@ See section 4.2: the learning replicates almost exactly; the chip gains are smal
 ---
 
 ## 6. The take-away in five sentences
-1. Modelling the opponent is far better than assuming the worst (+0.5 to +1.2 chips/hand).
+1. Predicting the opponent's replies is far better than assuming the worst (+0.33 to +1.15 chips/hand even with
+   the untuned default model).
 2. Our agent reliably learns each opponent's strategy, quickly (~200 hands) and reproducibly.
-3. Turning that knowledge into extra chips over a sensible generic model is hard: the gain is small and only proven
-   against the Calling Station, the opponent the generic model gets most wrong.
+3. Turning that knowledge into extra chips over a sensible generic model is hard: the gain is small, it did not
+   replicate on new test deals, and it is borderline even pooled — only against the Calling Station, the opponent the
+   generic model gets most wrong.
 4. The design choices hold up: 5 buckets, soft updates, P_default as the start, end-of-round search depth and
    1,000 simulations were each tested and none was beaten.
 5. The sanity check found one real (small) bug in how we count forced decisions at the raise cap; fixing it improves
@@ -302,14 +320,16 @@ See section 4.2: the learning replicates almost exactly; the chip gains are smal
 5. Flop buckets use 60 sampled run-outs (turn and river are exact).
 6. For bucket counts other than 5 (L1), the tables are interpolated from V3's 5-bucket values.
 7. Monte Carlo choice: no candidate reached the 95% agreement rule → the rule's fallback (largest) = 1,000.
-8. 1,000 test deals instead of the planned 500 (chosen in development, allowed by V3 section 16).
+8. 1,000 test deals instead of the planned 500: decided after seeing the development CI widths (allowed by V3
+   section 16, development data only), not by a rule written in advance.
 9. E8 switching opponent read as "Nit, then LAG"; E5 next-street search used half the test deals (cost).
 10. The raise-cap counting rule (frozen) and its later fix (C1).
 
 ---
 
 ## 9. Open questions for our review
-- How do we present the replication result? (Suggestion: lead with the pooled numbers.)
+- How do we present the replication result? (Decided after the independent review: report core and replication
+  separately first; the pooled numbers only as a clearly labelled exploratory analysis.)
 - Do we report the frozen results or the cap-fixed ones as the main version? (Suggestion: frozen as main, fix as a
   finding.)
 - Do we want a "deeper search done properly" experiment (more sampled cards) as future work, or leave E5 as is?
