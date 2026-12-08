@@ -36,18 +36,92 @@ AI project, course 236502, Technion, Spring 2026 — Hany Saada, Mohammad Zahalk
 Plain-language walk-through of everything: [docs/understanding_report.md](docs/understanding_report.md).
 Full design, decisions and results log: [PROJECT_PLAN.md](PROJECT_PLAN.md).
 
-## Repository layout
+## Code structure
+
+### How one decision flows through the code
 ```
-pokerai/        the agent: cards, evaluator, engine, buckets, models, opponents, hand reading,
-                Monte Carlo, Expectimax, agents, learning, stats
-experiments/    development phase, freeze, core experiments, secondary experiments, job runner, plots
-tests/          unit tests (python -m unittest)
-demos/          small demos + a terminal tool to watch or play hands
-config/         configuration (frozen: git tag frozen-v1), P_default and opponent style tables
-data/           precomputed bucket calibration data
-results/        all experiment results (raw per-run JSON, summaries, figures, logs)
-docs/           understanding report, proposal generator and figures
+match.play_hand ──► agents.PokerAgent.act(view)            view = own cards + public state (engine.PlayerView)
+                      │
+                      ├─ hand_range.read_range ─► buckets.bucket_all        Step 1: Bayes over all 1,326 hands
+                      │
+                      └─ expectimax.Expectimax.choose                        Steps 2–4: look ahead, pick max EV
+                            ├─ hand_range.response_probs / branch           predicted replies + branch ranges
+                            └─ montecarlo.equity ─► evaluator.eval_hands    chance of winning at round ends
+after the hand:
+match.record_for ──► agents.PokerAgent.end_hand ──► learning.update         Step 5: hard / soft update
+                                                       └─ models.LearnedModel.add / add_cap
 ```
+
+### `pokerai/` — the agent and the game
+| File | What it does |
+|---|---|
+| `cards.py` | Cards as integers 0–51, the 1,326 two-card combos, parsing/printing, blocked-card masks |
+| `evaluator.py` | Fast vectorised 7-card hand ranking (millions of hands per second); `showdown` |
+| `engine.py` | Heads-up limit rules as pure functions: blinds, legal actions, raise cap, situations, payoffs, `PlayerView` (hides the opponent's cards) |
+| `match.py` | Plays one hand between two agents; builds the `HandRecord` the learner receives |
+| `buckets.py` | Hand strength = equity vs a random hand; 5 (or B) buckets per street from stored quantiles |
+| `models.py` | Opponent tables: `TableModel` (P_default, P_true), `LearnedModel` (P_learned with Dirichlet prior α, fading, raise-cap counts), model error |
+| `opponents.py` | Builds P_true for Nit / TAG / Station / LAG and dev opponents from style numbers; `SimOpponent`; switching opponents |
+| `hand_range.py` | The opponent's range: Bayes update per action, predicted replies, branch-specific ranges, bucket mass |
+| `montecarlo.py` | Equity against a weighted range (Monte Carlo; exact on the river) |
+| `expectimax.py` | Depth-limited Expectimax / Minimax to the end of the betting round; depth variants used in E5 |
+| `agents.py` | One `PokerAgent` class; `make_agent` builds minimax / generic / adaptive / reference |
+| `learning.py` | Hard and soft updates after a hand; hard-only, fading and raise-cap counting options |
+| `stats.py` | Paired bootstrap confidence intervals |
+| `playerstats.py` | VPIP / aggression statistics (style check and type identification only) |
+
+### `experiments/` — running and analysing the experiments
+| File | What it does |
+|---|---|
+| `harness.py` | Seeds, test deals, seat-swapped evaluation, the learning schedule, config hash |
+| `jobs.py` | Parallel, resumable job runner; saves every job's raw result and a log |
+| `dev_phase.py`, `run_dev_phase.sh` | Development phase (dev opponents only): MC samples, style pre-check, evaluation size, α |
+| `freeze.py` | Freezes the configuration; final scripts refuse to run on a different config |
+| `run_experiments.py` | Experiments 1 + 2 (core) and their summary and figures |
+| `secondary.py` | Additional experiments E3–E8, L1, L2, S1, S2, C1 |
+| `agreement_ceiling.py` | Decision-agreement ceiling diagnostic |
+| `report_numbers.py` | Recomputes every number in the report from `results/**/raw` |
+| `plots.py` | Learning-curve and bar figures |
+| `run_all.sh` | Runs core + all secondary experiments unattended (commits after each step) |
+| `timing.py` | Per-hand speed check under parallel load |
+
+### Tests and demos
+- `tests/` — unit tests per module (`test_<module>.py`), plus `test_experiment_features.py`, `test_cap_counting.py`,
+  `test_bucket_count.py`. `tests/external/` has optional cross-checks against the pokerkit library (not run by default).
+- `demos/` — `play.py` (watch or play hands in the terminal), `demo_engine.py`, `demo_buckets.py`,
+  `demo_opponents.py`, `demo_range.py`, `demo_decisions.py`, `demo_learning.py`, `bench_agents.py` (speed). Run with
+  `python3 -m demos.<name>`.
+
+### Configuration and data
+| File | Contents |
+|---|---|
+| `config/config.json` | The frozen experiment configuration (α, MC samples, test deals, runs, seed root, success criteria) |
+| `config/p_default.json` | The generic starting model P_default |
+| `config/p_true_styles.json` | Style numbers and situation adjustments that define the simulated opponents |
+| `data/preflop_equity.npy` | Pre-flop equity of every two-card combo |
+| `data/bucket_cutoffs.json` | Equity quantile grid per street (bucket limits for any number of buckets) |
+| `data/type_lines.json` | VPIP / aggression dividing lines for opponent-type labels |
+
+### Results (`results/`)
+| Folder / file | Contents |
+|---|---|
+| `final/` | Experiments 1 + 2: `summary.json`, figures, `raw/` (one JSON per learning run or agent: per-deal chips, model error, agreement, learned counts, seeds) |
+| `secondary/<id>/` | One folder per additional experiment (e3–e8, l1, l2, s1, s2, c1, agreement_ceiling), same layout |
+| `dev/` | Development-phase choices (MC, pre-check, evaluation size, α) |
+| `FROZEN.json` | Hash of the frozen configuration |
+| `report_numbers.txt` | Output of `experiments/report_numbers.py` |
+| `logs/` | One timestamped log per run |
+
+### Documents (`docs/`)
+| File | Contents |
+|---|---|
+| `Adaptive_Poker_Agent_Final_Report.pdf` | **The final report** (v6 and v7 = earlier versions; v7 LaTeX source in `report_src/`) |
+| `understanding_report.md` | Informal plain-language summary of the whole project |
+| `walkthrough/` | Two real hands traced step by step, including every table update (`make_walkthrough.py` regenerates it) |
+| `explainer/` | 10-slide picture explainer, as PNGs, PDF and a short video |
+| `review/` | Independent review prompt, its findings, and the resulting report corrections |
+| `literature_notes.md` | What the cited papers say about prior strength and Monte Carlo samples |
+| `generate_proposal_short.py`, `proposal_figures/` | Proposal generator and its figures (the design document and proposal PDFs are not in the repository) |
 
 ## Requirements
 Python 3.12 with the versions in `requirements.txt` (numpy 2.2.6, matplotlib 3.10.3). Results are bit-for-bit
