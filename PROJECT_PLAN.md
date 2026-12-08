@@ -850,3 +850,11 @@ in 10/10 runs (E3). Most learning happens in the first ~200 hands.
   per opponent for the new Generic - worst-case column. The subagent had changed three adaptive CIs in Table 3 because
   report_numbers.py used bootstrap seed 0 where summary.json uses the test-point seed; v6's values were right, the
   script was fixed and the values restored.
+
+## 22. Final report, simplified version (2026-12-08)
+- `docs/Adaptive_Poker_Agent_Final_Report.pdf` (20 pages): rewritten by the authors in plainer language after the
+  lecturer said v7 was too formal. Reviewed by Claude: all numbers match the results; nearly all review corrections
+  kept; adds a "Project at a glance" page and an explicit answer list to the proposal feedback. Optional small
+  wording points were reported (pooled result not marked exploratory on the glance page; E4 "small source of error";
+  Nit replication described as "slightly negative" though just significant; "no differences" vs pokerkit; which SD
+  is meant in 8.1). This is the submitted version; v7/v6 kept for reference.
